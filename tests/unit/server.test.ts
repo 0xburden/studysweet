@@ -1,0 +1,148 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PDFDocument } from 'pdf-lib';
+import { DEFAULT_GENERATION_CONFIG, GenerationConfigSchema, renderConfigFromSearchParams } from '@/lib/config';
+import { loadEnv, resetEnvCache } from '@/server/env';
+import { clientIpFrom } from '@/server/guard/clientIp';
+import { rateCheck, rateHit, resetRateLimits } from '@/server/guard/rateLimit';
+import { hasPdfMagic, inspectPdf, isHealthyText, PdfInputError } from '@/server/pdf/inspect';
+import { chunkRanges, splitPdf } from '@/server/pdf/split';
+import { compactPages } from '@/server/pipeline/generateLecture';
+import { creditFromLecturer } from '@/server/pipeline/assemble';
+import { pdfFilename } from '@/server/render/pdf';
+import { mintPrintToken, verifyPrintToken } from '@/server/render/token';
+import { cssString } from '@/app/print/[id]/printCss';
+
+describe('config', () => {
+  it('applies nested defaults', () => {
+    expect(DEFAULT_GENERATION_CONFIG.sections.keyTables).toBe(true);
+    expect(DEFAULT_GENERATION_CONFIG.mcqsPerLecture).toBe(15);
+    expect(GenerationConfigSchema.parse({ sections: { pearls: false } }).sections).toMatchObject({ pearls: false, cases: true });
+  });
+  it('parses render config from query strings', () => {
+    expect(renderConfigFromSearchParams(new URLSearchParams('theme=dark&mcqColumns=1&includeAnswerKey=false'))).toEqual({
+      theme: 'dark',
+      density: 'compact',
+      includeAnswerKey: false,
+      mcqColumns: 1,
+    });
+    expect(renderConfigFromSearchParams(new URLSearchParams('theme=neon')).theme).toBe('pink');
+  });
+});
+
+describe('env', () => {
+  afterEach(() => resetEnvCache());
+  it('accepts a mock config with defaults', () => {
+    const e = loadEnv({ LLM_PROVIDER: 'mock' } as unknown as NodeJS.ProcessEnv);
+    expect(e.DAILY_SPEND_CAP_USD).toBe(10);
+    expect(e.RENDER_SECRET.length).toBeGreaterThan(10);
+  });
+  it('fails fast with readable messages', () => {
+    expect(() => loadEnv({ LLM_PROVIDER: 'anthropic', NODE_ENV: 'production' } as unknown as NodeJS.ProcessEnv)).toThrow(
+      /ANTHROPIC_API_KEY[\s\S]*PRICE_INPUT_PER_MTOK[\s\S]*RENDER_SECRET/,
+    );
+  });
+});
+
+describe('rate limit', () => {
+  beforeEach(() => resetRateLimits());
+  it('allows N per window then blocks', () => {
+    const now = 1_000_000;
+    for (let i = 0; i < 4; i++) {
+      expect(rateCheck('ip', 4, { now }).allowed).toBe(true);
+      rateHit('ip', now);
+    }
+    const r = rateCheck('ip', 4, { now: now + 1000 });
+    expect(r.allowed).toBe(false);
+    expect(r.retryAfterMs).toBe(60 * 60 * 1000 - 1000);
+    expect(rateCheck('ip', 4, { now: now + 60 * 60 * 1000 + 1 }).allowed).toBe(true);
+  });
+  it('reads the client IP from X-Forwarded-For only when trusted', () => {
+    const h = new Headers({ 'x-forwarded-for': '1.2.3.4, 10.0.0.1' });
+    expect(clientIpFrom(h, true)).toBe('1.2.3.4');
+    expect(clientIpFrom(h, false)).toBe('local');
+  });
+});
+
+describe('print token', () => {
+  beforeEach(() => vi.stubEnv('LLM_PROVIDER', 'mock'));
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    resetEnvCache();
+  });
+  it('verifies, rejects tampering and expiry', () => {
+    const t = mintPrintToken('job1', 1000);
+    expect(verifyPrintToken('job1', t, 2000)).toBe(true);
+    expect(verifyPrintToken('job2', t, 2000)).toBe(false);
+    expect(verifyPrintToken('job1', t, 1000 + 3 * 60 * 1000)).toBe(false);
+    expect(verifyPrintToken('job1', `${t}x`, 2000)).toBe(false);
+    expect(verifyPrintToken('job1', undefined)).toBe(false);
+  });
+});
+
+describe('pdf helpers', () => {
+  async function makePdf(pages: number) {
+    const doc = await PDFDocument.create();
+    for (let i = 0; i < pages; i++) doc.addPage().drawText(`Page ${i + 1} has some reasonably long text on it for health checks`);
+    return doc.save();
+  }
+  it('detects PDF magic bytes', async () => {
+    expect(hasPdfMagic(await makePdf(1))).toBe(true);
+    expect(hasPdfMagic(new TextEncoder().encode('hello'))).toBe(false);
+  });
+  it('rejects non-PDFs', async () => {
+    await expect(inspectPdf('x.pdf', new TextEncoder().encode('not a pdf'))).rejects.toBeInstanceOf(PdfInputError);
+  });
+  it('inspects pages and text health', async () => {
+    const info = await inspectPdf('t.pdf', await makePdf(3));
+    expect(info.pages).toBe(3);
+    expect(info.textHealth.every((h) => h.healthy)).toBe(true);
+  });
+  it('splits long decks into balanced chunks', async () => {
+    expect(chunkRanges(103, 50)).toEqual([[1, 35], [36, 70], [71, 103]]);
+    expect(chunkRanges(40, 50)).toEqual([[1, 40]]);
+    const chunks = await splitPdf(await makePdf(103), 35);
+    expect(chunks.map((c) => [c.firstPage, c.lastPage])).toEqual([[1, 35], [36, 70], [71, 103]]);
+    const last = await PDFDocument.load(chunks[2].data);
+    expect(last.getPageCount()).toBe(33);
+  });
+  it('flags empty or garbled text', () => {
+    expect(isHealthyText('')).toBe(false);
+    expect(isHealthyText('\uFFFD'.repeat(60))).toBe(false);
+    expect(isHealthyText('Chronic kidney disease staging uses creatinine and SDMA values.')).toBe(true);
+  });
+  it('compacts page lists', () => expect(compactPages([5, 1, 2, 3, 9])).toBe('1–3, 5, 9'));
+});
+
+describe('misc', () => {
+  it('sanitizes download filenames', () => {
+    expect(pdfFilename('CKD, Proteinuria: "HTN"/<x>')).toBe('CKD Proteinuria HTN x Study Guide.pdf');
+    expect(pdfFilename('Hepatotoxins Study Guide')).toBe('Hepatotoxins Study Guide.pdf');
+  });
+  it('escapes CSS strings (no style breakout)', () => {
+    const s = cssString('a "b" \\ </style><script>');
+    expect(s).not.toContain('</style>');
+    expect(s.startsWith('"') && s.endsWith('"')).toBe(true);
+  });
+  it('derives a footer credit from the lecturer', () => {
+    expect(creditFromLecturer('Laura Rayhel, DVM, MS, DACVIM (SAIM)')).toBe('Dr. Rayhel');
+    expect(creditFromLecturer(null)).toBe('the');
+  });
+});
+
+describe('text fallback', () => {
+  it('sends healthy pages as text and rasterizes unreadable pages', async () => {
+    const { buildTextParts } = await import('@/server/pdf/extractText');
+    const doc = await PDFDocument.create();
+    doc.addPage().drawText('Hypertension staging: SBP below 140 is minimal risk; 140 to 159 low; 160 to 179 moderate.');
+    doc.addPage(); // blank page: no text layer
+    const bytes = await doc.save();
+    const inspection = await inspectPdf('t.pdf', bytes);
+    expect(inspection.textHealth.map((h) => h.healthy)).toEqual([true, false]);
+    const withImages = await buildTextParts({ name: 't.pdf', bytes, inspection, images: true });
+    const img = withImages.parts.find((p) => p.type === 'image');
+    expect(img && img.type === 'image' && Buffer.from(img.data.subarray(1, 4)).toString()).toBe('PNG');
+    expect(withImages.unreadablePages).toEqual([]);
+    const textOnly = await buildTextParts({ name: 't.pdf', bytes, inspection, images: false });
+    expect(textOnly.unreadablePages).toEqual([2]);
+  });
+});

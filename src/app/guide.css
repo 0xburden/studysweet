@@ -1,0 +1,205 @@
+/*
+ * Study-guide document styles. Shared by the in-app viewer and the print
+ * route (PDF), so preview and PDF match. Plain CSS (not Tailwind utilities)
+ * on purpose: every rule here is part of the document format.
+ */
+
+/* IBM Plex Sans Condensed (OFL) + DejaVu Sans Condensed subset for symbols
+   Plex lacks (✓ ≥ ≤ → α β µ ...). Both self-hosted: no network at render. */
+@font-face { font-family: 'Plex Cond'; font-style: normal; font-weight: 400; font-display: block;
+  src: url('/fonts/plex-cond-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Plex Cond'; font-style: normal; font-weight: 400; font-display: block;
+  src: url('/fonts/plex-cond-latin-ext-400-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Plex Cond'; font-style: italic; font-weight: 400; font-display: block;
+  src: url('/fonts/plex-cond-latin-400-italic.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Plex Cond'; font-style: italic; font-weight: 400; font-display: block;
+  src: url('/fonts/plex-cond-latin-ext-400-italic.woff2') format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Plex Cond'; font-style: normal; font-weight: 600; font-display: block;
+  src: url('/fonts/plex-cond-latin-600-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Plex Cond'; font-style: normal; font-weight: 600; font-display: block;
+  src: url('/fonts/plex-cond-latin-ext-600-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Plex Cond'; font-style: normal; font-weight: 700; font-display: block;
+  src: url('/fonts/plex-cond-latin-700-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Plex Cond'; font-style: normal; font-weight: 700; font-display: block;
+  src: url('/fonts/plex-cond-latin-ext-700-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Plex Cond'; font-style: italic; font-weight: 700; font-display: block;
+  src: url('/fonts/plex-cond-latin-700-italic.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Guide Symbols'; font-style: normal; font-weight: 400; font-display: block;
+  src: url('/fonts/DejaVuSansCondensed-symbols.woff2') format('woff2'); }
+@font-face { font-family: 'Guide Symbols'; font-style: normal; font-weight: 600 700; font-display: block;
+  src: url('/fonts/DejaVuSansCondensed-Bold-symbols.woff2') format('woff2'); }
+@font-face { font-family: 'Guide Symbols'; font-style: italic; font-weight: 400; font-display: block;
+  src: url('/fonts/DejaVuSansCondensed-Oblique-symbols.woff2') format('woff2'); }
+@font-face { font-family: 'Guide Symbols'; font-style: italic; font-weight: 600 700; font-display: block;
+  src: url('/fonts/DejaVuSansCondensed-BoldOblique-symbols.woff2') format('woff2'); }
+
+/* ---------- theme tokens (keep in sync with src/lib/themes.ts) ---------- */
+[data-theme='pink'] {
+  --g-page: #ffffff; --g-text: #2b1a23; --g-primary: #d63384; --g-on-primary: #ffffff;
+  --g-table-head: #8e1b55; --g-heading: #8e1b55; --g-tint: #fde7f1; --g-border: #f7c6dc; --g-zebra: #fff5f9;
+}
+[data-theme='light'] {
+  --g-page: #ffffff; --g-text: #111827; --g-primary: #1f2937; --g-on-primary: #ffffff;
+  --g-table-head: #374151; --g-heading: #111827; --g-tint: #f3f4f6; --g-border: #d1d5db; --g-zebra: #f9fafb;
+}
+[data-theme='dark'] {
+  --g-page: #0f1115; --g-text: #e5e7eb; --g-primary: #3730a3; --g-on-primary: #f9fafb;
+  --g-table-head: #272f45; --g-heading: #a5b4fc; --g-tint: #1a1f2b; --g-border: #2e3442; --g-zebra: #151922;
+}
+
+/* ---------- document ---------- */
+.g-doc {
+  --g-body: 7.6pt;
+  --g-table: 7.2pt;
+  --g-h1: 15pt;
+  --g-h2: 10.5pt;
+  --g-cell-pad: 1.6pt 4pt;
+  --g-gap: 6pt;
+  font-family: 'Plex Cond', 'Guide Symbols', 'DejaVu Sans Condensed', 'Arial Narrow', sans-serif;
+  font-size: var(--g-body);
+  line-height: 1.3;
+  color: var(--g-text);
+  background: var(--g-page);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  font-kerning: normal;
+}
+.g-doc[data-density='comfortable'] {
+  --g-body: 9pt;
+  --g-table: 8.6pt;
+  --g-h1: 17pt;
+  --g-h2: 12pt;
+  --g-cell-pad: 2.6pt 5pt;
+  --g-gap: 9pt;
+  line-height: 1.38;
+}
+.g-doc *, .g-doc *::before, .g-doc *::after { box-sizing: border-box; }
+.g-doc p { margin: 0; }
+.g-doc strong { font-weight: 700; }
+.g-doc sub, .g-doc sup { font-size: 0.72em; line-height: 0; }
+
+.g-banner {
+  background: var(--g-primary);
+  color: var(--g-on-primary);
+  padding: 7pt 7pt 6pt;
+  margin: 0 0 var(--g-gap);
+  break-inside: avoid;
+  break-after: avoid;
+}
+.g-banner h1 { font-size: var(--g-h1); font-weight: 700; margin: 0 0 3pt; line-height: 1.15; }
+.g-banner p { font-size: calc(var(--g-body) * 0.98); opacity: 0.95; }
+
+.g-doc h2 {
+  font-size: var(--g-h2);
+  font-weight: 700;
+  color: var(--g-heading);
+  margin: calc(var(--g-gap) * 1.2) 0 3pt;
+  line-height: 1.2;
+  break-after: avoid;
+}
+.g-doc h2:first-child { margin-top: 0; }
+
+/* tables */
+.g-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--g-table);
+  margin: 0 0 var(--g-gap);
+  break-inside: auto;
+}
+.g-table thead { display: table-header-group; }
+.g-table tr { break-inside: avoid; }
+.g-table th {
+  background: var(--g-table-head);
+  color: var(--g-on-primary);
+  font-weight: 700;
+  text-align: left;
+  padding: var(--g-cell-pad);
+  border: 0.5pt solid var(--g-table-head);
+  vertical-align: bottom;
+}
+.g-table td {
+  padding: var(--g-cell-pad);
+  border: 0.5pt solid var(--g-border);
+  vertical-align: top;
+}
+.g-table tbody tr:nth-child(even) td { background: var(--g-zebra); }
+.g-table td:first-child { font-weight: 700; color: var(--g-heading); }
+.g-table .g-group td {
+  background: var(--g-tint);
+  color: var(--g-heading);
+  font-weight: 700;
+}
+.g-caption { font-size: calc(var(--g-table) * 0.95); font-style: italic; margin: -3pt 0 var(--g-gap); }
+.g-col-narrow { width: 18%; }
+.g-col-key { width: 7%; white-space: nowrap; }
+
+/* callout boxes */
+.g-callout {
+  background: var(--g-tint);
+  border: 1px solid var(--g-primary);
+  padding: 5pt 7pt;
+  margin: 0 0 var(--g-gap);
+  break-inside: avoid;
+}
+.g-callout h3 { font-size: calc(var(--g-h2) * 0.92); color: var(--g-heading); margin: 0 0 2pt; font-weight: 700; }
+.g-callout ul { list-style: none; margin: 0; padding: 0; }
+.g-callout li { padding-left: 1.1em; text-indent: -1.1em; margin: 0.6pt 0; }
+.g-callout li::before { content: '✓'; display: inline-block; width: 1.1em; text-indent: 0; color: var(--g-heading); font-weight: 700; }
+
+/* MCQs */
+.g-mcqs { column-gap: 0.18in; }
+.g-doc[data-mcq-cols='2'] .g-mcqs { column-count: 2; }
+.g-mcq { break-inside: avoid; margin: 0 0 4.5pt; }
+.g-mcq-stem { margin-bottom: 1pt; }
+.g-mcq-num { font-weight: 700; color: var(--g-heading); }
+.g-mcq ol { list-style: none; margin: 0; padding: 0 0 0 9pt; }
+.g-mcq li { padding-left: 1.2em; text-indent: -1.2em; }
+.g-mcq-letter { display: inline-block; width: 1.2em; text-indent: 0; }
+.g-mcqs .g-table { break-inside: auto; }
+.g-mcqs h2 { column-span: none; }
+.g-answer-key { break-inside: auto; }
+
+/* notes footer */
+.g-notes { font-size: calc(var(--g-table) * 0.95); font-style: italic; margin-top: var(--g-gap); }
+.g-notes p { margin: 0 0 1.5pt; }
+.g-notes .g-note-type { font-weight: 700; font-style: normal; color: var(--g-heading); }
+
+/* page structure */
+.g-break { break-before: page; }
+
+/* ---------- screen (viewer) ---------- */
+@media screen {
+  .g-paper {
+    width: 100%;
+    max-width: 8.5in;
+    margin: 0 auto;
+    padding: 0.36in 0.42in 0.42in;
+    background: var(--g-page);
+    border-top: 0.1in solid var(--g-primary);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.12), 0 8px 24px rgb(0 0 0 / 0.08);
+  }
+  .g-doc .g-break { margin-top: 0.3in; padding-top: 0.3in; border-top: 1px dashed var(--g-border); }
+  .g-table-wrap { overflow-x: auto; }
+}
+@media screen and (max-width: 640px) {
+  .g-paper { padding: 14px 12px; }
+  .g-doc { --g-body: 10.5pt; --g-table: 10pt; --g-h1: 17pt; --g-h2: 12.5pt; --g-cell-pad: 3pt 5pt; }
+  .g-doc[data-mcq-cols='2'] .g-mcqs { column-count: 1; }
+  .g-table { min-width: 520px; }
+}
+
+/* ---------- print ---------- */
+@media print {
+  html, body { margin: 0; padding: 0; background: var(--g-page); }
+  .g-paper { padding: 0; }
+}

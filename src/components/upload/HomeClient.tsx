@@ -1,0 +1,162 @@
+'use client';
+
+import { useMutation, useQuery } from '@tanstack/react-query';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useRef, useState } from 'react';
+import { createJob, fetchLimits } from '@/lib/api';
+import {
+  DEFAULT_GENERATION_CONFIG,
+  DEFAULT_RENDER_CONFIG,
+  renderConfigToSearchParams,
+  type GenerationConfig,
+  type RenderConfig,
+} from '@/lib/config';
+import { parseSavedGuide, setSavedGuide } from '@/lib/savedGuide';
+import { ConfigPanel } from './ConfigPanel';
+import { Dropzone } from './Dropzone';
+import { FileList, type UploadItem } from './FileList';
+import { ThemeSwatches } from './ThemeSwatches';
+
+const MB = 1024 * 1024;
+let nextId = 0;
+
+function isPdf(f: File) {
+  return f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf');
+}
+
+export function HomeClient() {
+  const router = useRouter();
+  const [items, setItems] = useState<UploadItem[]>([]);
+  const [config, setConfig] = useState<GenerationConfig>(DEFAULT_GENERATION_CONFIG);
+  const [render, setRender] = useState<RenderConfig>(DEFAULT_RENDER_CONFIG);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const [importError, setImportError] = useState<string | null>(null);
+  const importInput = useRef<HTMLInputElement>(null);
+  const limits = useQuery({ queryKey: ['limits'], queryFn: fetchLimits, staleTime: 30_000 });
+
+  const generate = useMutation({
+    mutationFn: () => createJob(items.map((i) => i.file), config),
+    onSuccess: ({ jobId }) => {
+      router.push(`/jobs/${jobId}?${renderConfigToSearchParams(render)}`);
+    },
+  });
+
+  const addFiles = (files: File[]) => {
+    setFileError(null);
+    const l = limits.data;
+    const rejected = files.filter((f) => !isPdf(f));
+    let pdfs = files.filter(isPdf);
+    const problems: string[] = [];
+    if (rejected.length) problems.push(`Skipped ${rejected.map((f) => `"${f.name}"`).join(', ')}: only PDFs are supported.`);
+    if (l) {
+      const big = pdfs.filter((f) => f.size > l.maxFileMb * MB);
+      if (big.length) problems.push(`Skipped ${big.map((f) => `"${f.name}"`).join(', ')}: over ${l.maxFileMb} MB.`);
+      pdfs = pdfs.filter((f) => f.size <= l.maxFileMb * MB);
+      const room = l.maxFiles - items.length;
+      if (pdfs.length > room) {
+        problems.push(`Only ${l.maxFiles} PDFs per guide; skipped ${pdfs.length - room}.`);
+        pdfs = pdfs.slice(0, Math.max(0, room));
+      }
+    }
+    if (problems.length) setFileError(problems.join(' '));
+    setItems((prev) => [...prev, ...pdfs.map((file) => ({ id: `f${nextId++}`, file }))]);
+  };
+
+  const totalBytes = items.reduce((n, i) => n + i.file.size, 0);
+  const overTotal = limits.data ? totalBytes > limits.data.maxTotalMb * MB : false;
+  const activeJob = limits.data?.activeJobId;
+
+  const openSaved = async (file: File) => {
+    setImportError(null);
+    try {
+      const bundle = parseSavedGuide(await file.text());
+      setSavedGuide(bundle);
+      router.push(`/saved?${renderConfigToSearchParams(render)}`);
+    } catch (e) {
+      setImportError((e as Error).message);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-2xl px-4 py-8">
+      <h1 className="text-2xl font-bold text-gray-900">Make a study guide</h1>
+      <p className="mt-1 text-sm text-gray-600">
+        Add your lecture PDFs and get a compact, exam-ready guide: objectives answered, key tables, clinical pearls, practice MCQs, and
+        a night-before review. Download it as a PDF or quiz yourself.
+      </p>
+
+      {activeJob ? (
+        <div className="mt-4 rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-sm">
+          You have a guide in progress.{' '}
+          <Link className="font-medium text-brand-700 underline" href={`/jobs/${activeJob}`}>
+            View it
+          </Link>
+        </div>
+      ) : null}
+
+      <section className="mt-6">
+        <h2 className="mb-2 text-sm font-semibold text-gray-800">1. Pick a theme</h2>
+        <ThemeSwatches value={render.theme} onChange={(theme) => setRender({ ...render, theme })} />
+      </section>
+
+      <section className="mt-6">
+        <h2 className="mb-2 text-sm font-semibold text-gray-800">2. Add lecture PDFs</h2>
+        <Dropzone onFiles={addFiles} disabled={generate.isPending} />
+        {fileError ? <p className="mt-2 text-sm text-red-700" role="alert">{fileError}</p> : null}
+        <div className="mt-3">
+          <FileList items={items} onChange={setItems} />
+        </div>
+        {overTotal && limits.data ? (
+          <p className="mt-2 text-sm text-red-700">The files add up to more than {limits.data.maxTotalMb} MB. Remove some.</p>
+        ) : null}
+      </section>
+
+      <section className="mt-6">
+        <ConfigPanel config={config} onChange={setConfig} render={render} onRenderChange={setRender} />
+      </section>
+
+      <section className="mt-6">
+        <button
+          type="button"
+          data-testid="generate"
+          disabled={items.length === 0 || generate.isPending || overTotal}
+          onClick={() => generate.mutate()}
+          className="w-full rounded-xl bg-brand-500 px-4 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {generate.isPending ? 'Uploading…' : items.length > 1 && config.mode === 'perFile' ? `Generate ${items.length} guides` : 'Generate study guide'}
+        </button>
+        {generate.error ? (
+          <p className="mt-2 text-sm text-red-700" role="alert" data-testid="generate-error">
+            {(generate.error as Error).message}
+          </p>
+        ) : null}
+        <p className="mt-2 text-xs text-gray-500">
+          Generation takes a few minutes. Results are kept for about 2 hours and are lost if the server restarts, so download your
+          PDF (or the .json) when it&apos;s ready.
+          {limits.data ? ` ${limits.data.jobsRemainingThisHour} guide${limits.data.jobsRemainingThisHour === 1 ? '' : 's'} left this hour.` : ''}
+        </p>
+      </section>
+
+      <section className="mt-8 border-t border-gray-200 pt-4">
+        <button type="button" onClick={() => importInput.current?.click()} className="text-sm font-medium text-brand-700 underline">
+          Open a saved guide (.json)
+        </button>
+        <input
+          ref={importInput}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          data-testid="import-input"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) void openSaved(f);
+            e.target.value = '';
+          }}
+        />
+        {importError ? <p className="mt-1 text-sm text-red-700" role="alert">{importError}</p> : null}
+        <p className="mt-1 text-xs text-gray-500">Reopen a guide you downloaded earlier: view it, quiz yourself, or print it again. No AI cost.</p>
+      </section>
+    </div>
+  );
+}

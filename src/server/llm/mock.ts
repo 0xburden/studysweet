@@ -1,0 +1,88 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {
+  MockGuideFixtureSchema,
+  type CombineDraft,
+  type LectureDraft,
+  type MockGuideFixture,
+  type VerifyResult,
+} from '@/lib/guide-schema';
+import type { GenerateArgs, GenerateResult, LlmAdapter } from './adapter';
+
+/**
+ * Mock adapter (LLM_PROVIDER=mock): serves fixture JSON from
+ * tests/mock-guides/ after a short delay. No network, no cost.
+ * MOCK_GUIDE picks the fixture (default "renal").
+ */
+let cached: MockGuideFixture | undefined;
+function fixture(): MockGuideFixture {
+  if (cached) return cached;
+  const name = (process.env.MOCK_GUIDE || 'renal').replace(/[^a-z0-9_-]/gi, '');
+  const file = path.join(process.cwd(), 'tests', 'mock-guides', `${name}.json`);
+  cached = MockGuideFixtureSchema.parse(JSON.parse(fs.readFileSync(file, 'utf8')));
+  return cached;
+}
+
+function sleep(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) return reject(signal.reason ?? new Error('aborted'));
+    const t = setTimeout(resolve, ms);
+    signal.addEventListener(
+      'abort',
+      () => {
+        clearTimeout(t);
+        reject(signal.reason ?? new Error('aborted'));
+      },
+      { once: true },
+    );
+  });
+}
+
+export function createMockAdapter(opts: { delayMs: number }): LlmAdapter {
+  return {
+    id: 'mock',
+    model: 'mock',
+    capabilities: { nativePdf: true, images: true, maxPdfPagesPerCall: 100 },
+    async generate<T>(args: GenerateArgs<T>): Promise<GenerateResult<T>> {
+      await sleep(opts.delayMs, args.signal);
+      const fx = fixture();
+      let output: unknown;
+      switch (args.task) {
+        case 'lecture':
+        case 'lectureChunk':
+        case 'merge': {
+          const i = args.meta?.lectureIndex ?? 0;
+          const lec: LectureDraft = structuredClone(fx.lectures[i % fx.lectures.length]);
+          output = lec;
+          break;
+        }
+        case 'verify': {
+          const v: VerifyResult = { patches: [], notes: [] };
+          output = v;
+          break;
+        }
+        case 'combine': {
+          const c: CombineDraft = {
+            title: fx.title,
+            shortTitle: fx.shortTitle,
+            subtitle: fx.subtitle,
+            sourceCredit: fx.sourceCredit,
+            cover: fx.cover,
+            notes: [],
+          };
+          output = c;
+          break;
+        }
+        default:
+          throw new Error(`mock adapter: unsupported task ${args.task}`);
+      }
+      const parsed = args.schema.parse(output);
+      return { output: parsed, model: 'mock', usage: { inputTokens: 1000, outputTokens: 500 } };
+    },
+  };
+}
+
+/** The fixture itself (used to fill guide-level fields like courseLabel in mock runs). */
+export function mockFixture(): MockGuideFixture {
+  return fixture();
+}

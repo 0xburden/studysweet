@@ -1,0 +1,748 @@
+{
+  "title": "Feline Retroviruses (FIV, FeLV) and FIP: Exam Study Guide",
+  "shortTitle": "Feline Retroviruses and FIP",
+  "subtitle": "Laura Rayhel, DVM, MS, DACVIM (SAIM) | 2 lectures | 30 MCQs + rapid review",
+  "sourceCredit": "Dr. Rayhel 2026",
+  "courseLabel": null,
+  "cover": {
+    "heading": "The comparison table to know cold",
+    "table": {
+      "title": "The comparison table to know cold",
+      "columns": [
+        "",
+        "FIV",
+        "FeLV",
+        "FIP"
+      ],
+      "rows": [
+        [
+          "Virus",
+          "Retrovirus (lentivirus)",
+          "Retrovirus (gammaretrovirus); more pathogenic, faster",
+          "Coronavirus; RNA but NOT a retrovirus"
+        ],
+        [
+          "Transmission",
+          "**Bites**; queen → kitten, venereal, transfusion uncommon/possible",
+          "**Friendly contact** (grooming, shared bowls, litter); bites; milk; transfusion; fleas rare",
+          "FECV fecal-oral; mutated FIPV is **not transmissible**"
+        ],
+        [
+          "Classic patient",
+          "Sick, feral, intact male tomcat, 6–8 y, outdoor",
+          "Median 3 y, group-housed, outdoor, FIV+",
+          "<2 y (55–67%), **purebred**, multicat, stressed, retroviral+"
+        ],
+        [
+          "Prevalence",
+          "~4% North America",
+          "~4% (2008–2016), declining",
+          "FECV 33–100% in catteries/shelters; 7–14% of those develop FIP"
+        ],
+        [
+          "Screening test detects",
+          "**Antibody**",
+          "**p27 capsid antigen**",
+          "No screening test; antibody titers useless"
+        ],
+        [
+          "False negative window",
+          "<60 days post-infection",
+          "<30 days post-infection",
+          "PCR false negatives up to 30%"
+        ],
+        [
+          "Vaccine interference",
+          "Yes (vaccinated = Ab+); maternal Ab <6 mo",
+          "**No**; vaccine and maternal Ab do not interfere",
+          "N/A"
+        ],
+        [
+          "Vaccine",
+          "Discontinued in US (2016); non-core",
+          "**Core**; 3 types; no sterilizing immunity",
+          "None discussed"
+        ],
+        [
+          "Neoplasia",
+          "Lymphoma (**B cell**), leukemia; 5× risk",
+          "Lymphoma (**T cell**) 60× risk, <4 y; acute leukemias; multiple fibrosarcomas (FeSV)",
+          "Pyogranulomas (not neoplasia)"
+        ],
+        [
+          "Prognosis",
+          "Lifespan may be normal; clinical phase <1 y",
+          "Progressive: disease within 5 y, MST 2.4 y; leukemia <2 wk; regressive: may never be sick",
+          "100% fatal untreated; 75–96% survive with GS-441524"
+        ]
+      ],
+      "caption": null
+    }
+  },
+  "lectures": [
+    {
+      "title": "Feline Retroviral Infections (FIV and FeLV)",
+      "shortTitle": "FIV/FeLV",
+      "lecturer": "Pathophysiology, Diagnosis, and Management",
+      "objectivesKind": "objectives",
+      "objectives": [
+        {
+          "objective": "Pathophysiology, epidemiology, transmission",
+          "answer": "**Retrovirus life cycle:** envelope fuses → RNA released → **reverse transcriptase** makes DNA → integrates into host DNA as **provirus** → host transcribes viral RNA with its own → ribosomes build viral proteins → new virions exocytosed. **FIV:** infects CD4+ and CD8+ T cells (also B cells, macrophages/dendritic cells, microglia, astrocytes); 3 phases: **acute** (peak viremia 8–12 wk, transient illness 1–3 mo), **asymptomatic** (low replication, progressive CD4/CD8 decline, B-cell dysregulation → hyperglobulinemia, saliva shedding, still contagious), **clinical**. Spread mainly by **bites**; non-fighting housemates rarely infected. **FeLV:** local lymphoid replication → if the immune system neutralizes before bone marrow = **abortive or regressive**; if marrow WBC precursors infected = **progressive** (all WBCs and salivary/epithelial cells infected, shed in saliva). Spread by friendly contact."
+        },
+        {
+          "objective": "Clinical presentations, acute and late",
+          "answer": "**FIV acute:** fever, anorexia, lethargy, diarrhea, stomatitis, lymphadenomegaly, weight loss ± neutropenia. **FIV clinical:** opportunistic infections (gingivostomatitis, chronic skin/ear infections, fungal, Mycobacterium, Mycoplasma, Toxoplasma, ectoparasites, persistent URI, abscesses), B-cell lymphoma/leukemia, immune-mediated (ICGN, uveitis, enteritis, myositis, ITP), myelodysplasia, cytopenias, neuro (behavior, tremors/seizures, reflexes, incontinence). Labs: anemia, lymphopenia, neutropenia, hyperglobulinemia, proteinuria, isosthenuria. **FeLV acute:** possible transient fever, lethargy, lymphadenomegaly. **FeLV progressive:** opportunistic infections, T-cell lymphoma, leukemias, fibrosarcomas, IMHA/ITP/ICGN/uveitis/neutropenia, aplastic anemia, **pure red cell aplasia**, myelodysplasia, neuro (anisocoria, Horner's, incontinence, paresis), GI ('panleukopenia-like syndrome'), reproductive failure. Labs: **anemia with macrocytosis**, any cytopenia, circulating blasts."
+        },
+        {
+          "objective": "Management plans: healthy positive and sick cats",
+          "answer": "Confirm every positive. **Healthy positive:** indoor only, no raw diets, low stress, spay/neuter, vaccinate per AAFP, parasite prevention, recheck **at least q6 mo** (history, PE, oral exam), CBC/chem/UA **annually (FIV) or q6 mo (FeLV)**; don't introduce new cats; isolate FeLV+ cats; vaccinate negative housemates; never breed positives. **Sick:** supportive and targeted therapy (fluids, appetite stimulants, nutrition; gingivostomatitis: chlorhexidine, antibiotics, full-mouth extractions, lactoferrin; uveitis: topical steroid/NSAID/atropine; neuro: systemic steroids*, zidovudine; infections: antimicrobials; anemia: darbepoetin, transfusion; URI: topical antivirals, probiotics). *Steroids may worsen viremia. **Zidovudine 5–10 mg/kg PO q12h** (risk: nonregenerative anemia); benefit unproven but best for stomatitis and neuro signs. Hospital: perioperative antimicrobials for surgery/dentals, house apart but NOT in isolation, 1 cat per cage, never share lines, ET tubes, needles, multidose vials."
+        },
+        {
+          "objective": "Point-of-care test principles, interferences, follow-up",
+          "answer": "**FIV POC = antibody.** False +: kittens <6 mo (maternal Ab), vaccinated cats. False −: infected <60 d, late stage, Ab bound in complexes. Confirm positives with a different method: alternative POC (Anigen, VETSCAN, WITNESS), lab ELISA, **Western blot**, **PCR** (92% sens, 99% spec; distinguishes vaccinated; false − if low viral load or mutated strain). Kittens: retest after 6 mo. **FeLV POC = p27 antigen**; not affected by vaccination or maternal Ab; false − if <30 d. Low prevalence lowers positive predictive value. Confirm: **<16 wk** after screening use proviral DNA PCR (high + = progressive; low +/negative = regressive or too early) or whole-blood IFA (+ = progressive; false − if leukopenic); antigen retest <16 wk only helps if negative. **>16 wk**: antigen + = progressive, − = regressive. Bone marrow PCR/IFA for cytopenic cats negative on blood."
+        },
+        {
+          "objective": "Prognosis",
+          "answer": "**FIV:** lifespan may not differ from uninfected cats; faster if infected as neonate or geriatric; once clinical, survival usually <1 y. **FeLV:** abortive ≈ uninfected; regressive usually never sick (rare reactivation; somewhat higher lymphoma risk); progressive develops FeLV disease within 5 y, **MST 2.4 y**; lymphoma may respond to chemo; leukemia <2 wk."
+        }
+      ],
+      "keyTables": [
+        {
+          "title": "FeLV infection outcomes",
+          "columns": [
+            "",
+            "Abortive",
+            "Regressive",
+            "Progressive"
+          ],
+          "rows": [
+            [
+              "What happens",
+              "Cleared before provirus forms",
+              "Provirus persists in some WBCs; marrow not reached; virions neutralized",
+              "Marrow infected; all WBCs + salivary/epithelial cells infected; persistent viremia"
+            ],
+            [
+              "Contagious?",
+              "No",
+              "No (unless rare reactivation)",
+              "**Yes**"
+            ],
+            [
+              "Antigen test",
+              "Negative",
+              "Negative (may be + early)",
+              "**Positive**"
+            ],
+            [
+              "Proviral DNA PCR",
+              "Negative",
+              "**Low positive**",
+              "**High positive**"
+            ],
+            [
+              "IFA",
+              "Negative",
+              "Negative or low positive",
+              "Positive"
+            ],
+            [
+              "Outcome",
+              "Like uninfected",
+              "Usually subclinical; can still transform → lymphoma",
+              "FeLV disease, MST 2.4 y"
+            ]
+          ],
+          "caption": null
+        }
+      ],
+      "casesTitle": null,
+      "cases": [],
+      "pearls": [
+        {
+          "topic": "Who to test",
+          "pearl": "Sick cats with retrovirus-type illness; all new cats/kittens (2 tests 30–60 d apart if false − possible); high-risk cats annually; post-exposure (bite); before vaccination; blood donors (serology + PCR); shelter entry/adoption (2 tests 60 d apart); TNR optional.",
+          "trap": "Test BEFORE FeLV vaccination."
+        },
+        {
+          "topic": "FIV positive kitten",
+          "pearl": "Retest after 6 months (maternal antibody).",
+          "trap": "Not proof of infection."
+        },
+        {
+          "topic": "Healthy low-risk cat FIV+",
+          "pearl": "Possible false positive: confirm.",
+          "trap": "Low prevalence → low PPV."
+        },
+        {
+          "topic": "Sick leukopenic cat FIV−",
+          "pearl": "Possible false negative (late stage).",
+          "trap": "Use PCR or another method."
+        },
+        {
+          "topic": "FIV vaccine",
+          "pearl": "Discontinued US 2016; 60–80% protection vs subtypes A + D; Anigen/WITNESS distinguish vaccinated after 6 mo; microchip vaccinated cats.",
+          "trap": "Vaccinated cats are Ab+."
+        },
+        {
+          "topic": "FeLV vaccine",
+          "pearl": "Core. Recombinant subunit 87%, canarypox 78%, whole inactivated 44% prevention of progressive infection. Kittens/at-risk adults ≤1 y: first dose as early as 8 wk, 2 doses 3–4 wk apart, booster 1 y later. Adults ≥2 y: annually if high risk, q2y if low risk, not at all if no risk.",
+          "trap": "No sterilizing immunity; does not affect tests."
+        },
+        {
+          "topic": "Multi-cat homes",
+          "pearl": "FIV: low risk unless fighting. FeLV: isolate positives, vaccinate housemates, retest negatives q6–12 mo. Catteries: quarantine 2 mo and retest.",
+          "trap": "Never breed positive cats."
+        },
+        {
+          "topic": "Environment",
+          "pearl": "Destroyed by most disinfectants; no real environmental persistence.",
+          "trap": "FeLV: don't share bowls or litter boxes."
+        },
+        {
+          "topic": "Bobby (2 y MC, shelter neg 9 wk ago, FeLV vaccinated)",
+          "pearl": "SNAP detects FeLV **antigen**. Next: discuss follow-up, run proviral DNA PCR, ask about other cats. Housemate Winnie (7 y, hoarding history, URIs) FeLV+ FIV+ → Bobby may have caught FeLV from her; retest in 2 mo; confirm Winnie's FIV by Western blot.",
+          "trap": "Don't euthanize on one SNAP; no marrow needed yet."
+        },
+        {
+          "topic": "Case outcome",
+          "pearl": "Bobby: SNAP negative and proviral DNA low + at 2 mo = **regressive**; normal CBC/chem/UA → can live normally. Winnie: FIV+ (Western blot), proviral DNA high + = progressive FeLV; pancytopenia with blasts = **acute lymphocytic leukemia** (survival <2 wk).",
+          "trap": "Regressive infection ≠ lifelong immunity."
+        }
+      ],
+      "knowForExam": [
+        "FIV test = antibody (window 60 d; kittens and vaccinated false +). FeLV test = p27 antigen (window 30 d; vaccine does not interfere).",
+        "FIV spreads by bites; FeLV by friendly contact. FIV lymphoma B cell; FeLV lymphoma T cell (60×).",
+        "FeLV: abortive / regressive (proviral DNA low +) / progressive (antigen +, proviral DNA high +). Retest >16 wk to separate with antigen tests.",
+        "Confirm every positive with a different method. FIV: Western blot or PCR.",
+        "Positive cats: indoor, no raw diet, recheck q6 mo; labs yearly (FIV) or q6 mo (FeLV).",
+        "Prognosis: FIV may be normal lifespan; progressive FeLV MST 2.4 y."
+      ],
+      "supplementBox": null,
+      "mcqs": [
+        {
+          "stem": "Which enzyme allows FIV and FeLV to integrate into host DNA?",
+          "correct": "Reverse transcriptase",
+          "distractors": [
+            "Neuraminidase",
+            "Protease only",
+            "RNA polymerase"
+          ],
+          "rationale": "Viral RNA → DNA copy → provirus.",
+          "objectiveRef": 0
+        },
+        {
+          "stem": "The most important route of FIV transmission is:",
+          "correct": "Bite wounds",
+          "distractors": [
+            "Fecal-oral",
+            "Fleas",
+            "Shared food bowls"
+          ],
+          "rationale": "Transmission between non-fighting housemates is uncommon.",
+          "objectiveRef": 0
+        },
+        {
+          "stem": "The classic FIV-positive patient is:",
+          "correct": "A sick, intact, outdoor adult male tomcat",
+          "distractors": [
+            "A 4-month-old indoor purebred kitten",
+            "A spayed indoor-only female",
+            "A shelter kitten with diarrhea"
+          ],
+          "rationale": "6–8 y, male, outdoor access.",
+          "objectiveRef": 0
+        },
+        {
+          "stem": "Hyperglobulinemia in FIV-infected cats is due to:",
+          "correct": "B-cell dysregulation",
+          "distractors": [
+            "Liver failure",
+            "Glomerular protein loss",
+            "Dehydration only"
+          ],
+          "rationale": "Develops in the asymptomatic phase.",
+          "objectiveRef": 0
+        },
+        {
+          "stem": "Point-of-care FIV tests detect:",
+          "correct": "Host antibody to FIV",
+          "distractors": [
+            "Proviral DNA",
+            "p27 capsid antigen",
+            "Viral RNA"
+          ],
+          "rationale": "So maternal antibody and vaccination cause false positives.",
+          "objectiveRef": 3
+        },
+        {
+          "stem": "A 10-week-old kitten tests FIV positive on a SNAP test. Best next step?",
+          "correct": "Retest after 6 months of age",
+          "distractors": [
+            "Start zidovudine",
+            "Euthanize",
+            "Vaccinate for FIV"
+          ],
+          "rationale": "Maternal antibodies can persist up to 6 months.",
+          "objectiveRef": 3
+        },
+        {
+          "stem": "Which FIV confirmatory test can distinguish vaccinated from infected cats?",
+          "correct": "PCR",
+          "distractors": [
+            "Reference lab antibody ELISA",
+            "Repeat SNAP antibody test",
+            "Serum globulins"
+          ],
+          "rationale": "PCR detects viral RNA and proviral DNA (needs adequate viral load).",
+          "objectiveRef": 3
+        },
+        {
+          "stem": "FeLV point-of-care screening tests detect:",
+          "correct": "Free p27 capsid antigen",
+          "distractors": [
+            "Proviral DNA",
+            "Infected cells in bone marrow",
+            "Antibodies to FeLV"
+          ],
+          "rationale": "Vaccination and maternal antibodies do not interfere.",
+          "objectiveRef": 3
+        },
+        {
+          "stem": "A cat was exposed to an FeLV-positive cat 2 weeks ago and tests FeLV negative. Interpretation?",
+          "correct": "Possible false negative; retest after 30 days",
+          "distractors": [
+            "Regressive infection",
+            "Definitively uninfected",
+            "Vaccine interference"
+          ],
+          "rationale": "FeLV window is <30 days.",
+          "objectiveRef": 3
+        },
+        {
+          "stem": "A cat with a positive FeLV antigen test has a HIGH positive proviral DNA PCR. Most likely infection type?",
+          "correct": "Progressive",
+          "distractors": [
+            "Vaccine-induced",
+            "Abortive",
+            "Regressive"
+          ],
+          "rationale": "Low positive suggests regressive or too early.",
+          "objectiveRef": 3
+        },
+        {
+          "stem": "Retesting FeLV antigen more than 16 weeks after the first positive: a NEGATIVE result most likely means:",
+          "correct": "Regressive infection",
+          "distractors": [
+            "Vaccine failure",
+            "Progressive infection",
+            "Laboratory error only"
+          ],
+          "rationale": "Positive at >16 weeks = very likely progressive.",
+          "objectiveRef": 3
+        },
+        {
+          "stem": "Which neoplasm is most associated with FeLV?",
+          "correct": "T-cell lymphoma in young cats",
+          "distractors": [
+            "B-cell lymphoma in old cats",
+            "Hemangiosarcoma",
+            "Mast cell tumor"
+          ],
+          "rationale": "60× more likely, <4 years old; FIV lymphoma is B cell.",
+          "objectiveRef": 1
+        },
+        {
+          "stem": "Which FeLV vaccine type had the highest protection against progressive infection?",
+          "correct": "Recombinant subunit (87%)",
+          "distractors": [
+            "Canarypox-vectored (78%)",
+            "Modified live intranasal",
+            "Whole inactivated (44%)"
+          ],
+          "rationale": "No FeLV vaccine gives sterilizing immunity.",
+          "objectiveRef": 2
+        },
+        {
+          "stem": "Median survival time for a progressively FeLV-infected cat:",
+          "correct": "2.4 years",
+          "distractors": [
+            "2 weeks",
+            "6 months",
+            "10 years"
+          ],
+          "rationale": "Leukemia: survival <2 weeks; most develop disease within 5 years.",
+          "objectiveRef": 4
+        },
+        {
+          "stem": "Which management practice is correct for an FIV-positive cat in the hospital?",
+          "correct": "House separately but NOT in the isolation ward",
+          "distractors": [
+            "Reuse ET tubes without sterilization",
+            "Share fluid lines to save cost",
+            "Always house in isolation with sick infectious cats"
+          ],
+          "rationale": "Isolation wards risk nosocomial co-infection.",
+          "objectiveRef": 2
+        }
+      ],
+      "rapidReview": [
+        {
+          "topic": "Retroviruses",
+          "fact": "FIV and FeLV are retroviruses (reverse transcriptase → provirus). FIP is a coronavirus."
+        },
+        {
+          "topic": "FIV spread",
+          "fact": "Bites; sick intact outdoor tomcat 6–8 y; ~4% prevalence."
+        },
+        {
+          "topic": "FIV phases",
+          "fact": "Acute (viremia 8–12 wk) → asymptomatic (still contagious, hyperglobulinemia) → clinical (opportunistic infections, B-cell lymphoma)."
+        },
+        {
+          "topic": "FIV test",
+          "fact": "Antibody: false + kittens <6 mo and vaccinated; false − <60 d or late stage. Confirm by Western blot or PCR."
+        },
+        {
+          "topic": "FIV prognosis",
+          "fact": "Often normal lifespan; clinical phase <1 y. Vaccine discontinued in US 2016."
+        },
+        {
+          "topic": "FeLV spread",
+          "fact": "Friendly contact, bites, milk; median age 3 y; group-housed."
+        },
+        {
+          "topic": "FeLV test",
+          "fact": "p27 antigen; vaccine/maternal Ab don't interfere; false − <30 d."
+        },
+        {
+          "topic": "FeLV outcomes",
+          "fact": "Abortive (all neg) / regressive (proviral DNA low +) / progressive (antigen +, proviral DNA high +, contagious)."
+        },
+        {
+          "topic": "FeLV confirm",
+          "fact": "<16 wk: proviral DNA PCR or blood IFA. >16 wk: antigen + = progressive, − = regressive."
+        },
+        {
+          "topic": "FeLV disease",
+          "fact": "T-cell lymphoma (60×), leukemia (<2 wk survival), fibrosarcoma, PRCA, aplastic anemia, macrocytic anemia; MST 2.4 y."
+        },
+        {
+          "topic": "FeLV vaccine",
+          "fact": "Core; recombinant 87%; 2 doses 3–4 wk apart from 8 wk; booster at 1 y; test first."
+        },
+        {
+          "topic": "Positive cat care",
+          "fact": "Indoor, no raw food, recheck q6 mo; labs yearly (FIV) / q6 mo (FeLV); hospital: separate, not isolation."
+        },
+        {
+          "topic": "Zidovudine",
+          "fact": "5–10 mg/kg PO q12h; watch nonregenerative anemia."
+        }
+      ],
+      "notes": [
+        {
+          "type": "added",
+          "text": "The FeLV vaccine schedule is from the AAFP slide in the FIV/FeLV lecture."
+        }
+      ]
+    },
+    {
+      "title": "Feline Infectious Peritonitis (FIP)",
+      "shortTitle": "FIP",
+      "lecturer": "Laura Rayhel, DVM, MS, DACVIM (SAIM)",
+      "objectivesKind": "objectives",
+      "objectives": [
+        {
+          "objective": "Pathophysiology, epidemiology, transmission",
+          "answer": "Starts as **feline enteric coronavirus (FECV)**: enterocyte tropism, subclinical or mild diarrhea, very common (33–100% in catteries/shelters), shed for weeks to life, **fecal-oral**, transmissible. FECV **mutates** into FIPV (different mutations, same result; >99% genetically identical) → tropism for **monocytes/macrophages** → systemic spread, immune activation, **granulomatous inflammation and vasculitis** → plasma leaks → cavitary effusions. **Mutated FIPV is not transmissible.** 7–14% of FECV-infected cats in multicat settings develop FIP (more cats → more reinfection, higher viral loads, more mutation chances). Risk: **young** (55–67% <2 y; don't rule out older), **purebreds** (Abyssinian, Bengal, Birman, British Shorthair, Devon Rex, Himalayan, Ragdoll), possibly males/intact, stress, retroviruses."
+        },
+        {
+          "objective": "Wet and dry presentations",
+          "answer": "Wet vs dry = presence/absence of effusion; they are one spectrum and can change over time. **Effusion** most common (78%): ascites > pleural > pericardial > scrotal. **Fever** earliest sign but only ~50%. **Granulomas** on kidneys, liver, intestines, brain, eyes. **Neuro** (30%): seizures, mentation change, hyperesthesia, vestibular, anisocoria, CN deficits, cortical blindness, T3–L3 myelopathy. **Ocular:** uveitis, chorioretinitis, keratic precipitates, aqueous flare, hyphema, hypopyon, retinal perivascular cuffing. **GI:** weight loss, V/D/constipation, mesenteric lymphadenopathy, intestinal masses, PLE. Also skin nodules/fragility, pyogranulomatous pneumonia, myocarditis, renomegaly, proteinuria."
+        },
+        {
+          "objective": "Diagnostic plan before treatment",
+          "answer": "No single test. Build a case: signalment + signs + minimum database (**nonregenerative anemia, microcytosis, lymphopenia, thrombocytopenia, neutrophilia ± bands; ↑ globulins (~60%), ↑ bilirubin, ↓ albumin, A:G <0.6**). **Wet:** effusion that is yellow, sticky, high-protein (>3.5 g/dL), low cell count, pyogranulomatous, **A:G <0.4**, culture negative; in a young febrile hyperglobulinemic cat this may be enough to treat. **Rivalta** (91% sens, 66% spec) rules FIP OUT; false + with septic effusion, lymphoma. Coronavirus RNA PCR on effusion supportive (general PCR can't tell FECV from FIPV; IDEXX RealPCR FIPV biotype more specific, up to 30% false −). **Dry:** aspirate masses (pyogranulomatous, no neoplastic cells or microbes, PCR +); definitive = biopsy with histopath + **immunohistochemistry** ± PCR, cultures incl. Mycobacterium. Rule out mimics. **Never use serum coronavirus antibody titers.** Test for toxoplasma, FeLV, FIV."
+        },
+        {
+          "objective": "Treatment and monitoring",
+          "answer": "**GS-441524** (oral, compounded; per lecture conditionally FDA approved) **15 mg/kg PO SID**; **20 mg/kg** for neuro, ocular, or relapse; round up to nearest quarter tab; empty stomach or a little food; **84-day course**. **Remdesivir** 15 mg/kg IV SID over 20–30 min (neuro 20; ocular 15–20) for unstable cats that are vomiting or can't swallow; switch to GS after 2–5 d. AEs: ↑ ALT, lymphocytosis, eosinophilia, V/D. **Recheck** PE at 2 wk (adjust dose for weight gain), labs at 4–6 and 8–12 wk. Expected: fever/appetite normal in 1 wk; effusion gone in 2 wk; cytopenias and bilirubin in 3 wk; globulins in 6–8 wk. Nonresponse: was it FIP? co-infection? raise dose 5–10 mg/kg/d, add Paxlovid, or switch to molnupiravir/EIDD-1931. Relapse: repeat 12 wk at +5–10 mg/kg/d or same dose + Paxlovid. **Steroids contraindicated** unless severe neuro. Severe signs: consider GS + clindamycin (toxoplasma)."
+        },
+        {
+          "objective": "Prognosis",
+          "answer": "**100% fatal untreated.** With treatment **75–96% survival**, especially if the cat survives the first 48 h. Relapse 3.5–23%. Co-infection (FeLV, FIV, toxoplasma) is a key reason for 'treatment failure.'"
+        }
+      ],
+      "keyTables": [],
+      "casesTitle": null,
+      "cases": [],
+      "pearls": [
+        {
+          "topic": "Transmission",
+          "pearl": "FECV spreads fecal-oral; FIPV arises within the cat.",
+          "trap": "FIP cats aren't contagious with FIP itself (but may shed FECV)."
+        },
+        {
+          "topic": "Effusion",
+          "pearl": "Yellow, sticky, high protein, LOW cells, pyogranulomatous: 'high protein transudate.'",
+          "trap": "Septic effusion is high-cell and culture +."
+        },
+        {
+          "topic": "A:G ratios",
+          "pearl": "Serum <0.6; effusion <0.4 support FIP.",
+          "trap": "Know which cutoff goes with which fluid."
+        },
+        {
+          "topic": "Rivalta",
+          "pearl": "8 mL distilled water + 1 drop acetic acid; drop of effusion stays = positive.",
+          "trap": "Negative helps rule OUT; positive doesn't confirm."
+        },
+        {
+          "topic": "Antibody titers",
+          "pearl": "Only show FECV exposure.",
+          "trap": "Never use to diagnose FIP."
+        },
+        {
+          "topic": "PCR",
+          "pearl": "Most effective on effusion or tissue; blood PCR not useful. IDEXX RealPCR detects FIPV-specific mutations.",
+          "trap": "Negative PCR in one organ doesn't rule out FIP."
+        },
+        {
+          "topic": "Mimics",
+          "pearl": "Neoplastic/septic effusion, CHF, myeloma, fungal (Cryptococcus), Mycobacterium, toxoplasma, lymphoma, IBD, hyperthyroidism, EPI, cholangiohepatitis.",
+          "trap": "Rule them out before committing to 84 days of treatment."
+        },
+        {
+          "topic": "Drug choice",
+          "pearl": "Remdesivir first only if too sick/neuro to swallow; GS oral otherwise.",
+          "trap": "Second-line drugs have more side effects."
+        },
+        {
+          "topic": "Steroids",
+          "pearl": "Formerly first-line; now contraindicated except severe neuro.",
+          "trap": ""
+        },
+        {
+          "topic": "Persistent abnormalities",
+          "pearl": "Regroup: reconsider diagnosis, check co-infections.",
+          "trap": "Toxoplasma mimics neuro FIP: test and consider clindamycin."
+        }
+      ],
+      "knowForExam": [
+        "FECV (enteric, transmissible) mutates → FIPV (macrophage tropism, vasculitis, not transmissible).",
+        "Young purebreds from multicat environments; 55–67% <2 y.",
+        "Effusion 78% (most common); fever earliest but only ~50%; neuro 30%.",
+        "Labs: ↑ globulin, ↓ albumin, A:G <0.6, ↑ bilirubin, lymphopenia, nonregenerative anemia. Effusion: protein >3.5, A:G <0.4, low cells.",
+        "Rivalta rules out; antibody titers are useless; tissue IHC is definitive for dry FIP.",
+        "GS-441524 15 mg/kg PO SID (20 for neuro, ocular, relapse) × 84 days; remdesivir 15 mg/kg IV if unable to swallow.",
+        "Untreated 100% fatal; treated 75–96% survive."
+      ],
+      "supplementBox": null,
+      "mcqs": [
+        {
+          "stem": "FIP virus arises from:",
+          "correct": "Mutation of feline enteric coronavirus within the cat",
+          "distractors": [
+            "Direct ingestion of FIPV from feces",
+            "A retrovirus integrated in DNA",
+            "Recombination with FeLV"
+          ],
+          "rationale": "FIP is a coronavirus, not a retrovirus.",
+          "objectiveRef": 0
+        },
+        {
+          "stem": "Which form of the virus is transmissible between cats?",
+          "correct": "Unmutated feline enteric coronavirus",
+          "distractors": [
+            "Neither",
+            "Both equally",
+            "Mutated FIP virus"
+          ],
+          "rationale": "FECV spreads fecal-oral; FIPV is not transmissible.",
+          "objectiveRef": 0
+        },
+        {
+          "stem": "The mutation gives FIPV tropism for:",
+          "correct": "Monocytes and macrophages",
+          "distractors": [
+            "CD4+ T cells",
+            "Enterocytes only",
+            "Erythrocytes"
+          ],
+          "rationale": "Leads to systemic pyogranulomatous vasculitis.",
+          "objectiveRef": 0
+        },
+        {
+          "stem": "Which signalment carries the highest FIP risk?",
+          "correct": "A 10-month-old purebred cat from a cattery",
+          "distractors": [
+            "A 12-year-old indoor DSH",
+            "A 6-year-old single-cat household DSH",
+            "A feral 8-year-old tomcat"
+          ],
+          "rationale": "Young, purebred, multicat, stressed.",
+          "objectiveRef": 0
+        },
+        {
+          "stem": "The most common clinical change in cats with FIP is:",
+          "correct": "Cavitary effusion",
+          "distractors": [
+            "Skin nodules",
+            "Fever",
+            "Seizures"
+          ],
+          "rationale": "78%; ascites most common. Fever is earliest but in only ~50%.",
+          "objectiveRef": 1
+        },
+        {
+          "stem": "Which ocular finding is consistent with FIP?",
+          "correct": "Keratic precipitates and retinal perivascular cuffing",
+          "distractors": [
+            "Lens luxation only",
+            "Entropion",
+            "Corneal ulceration"
+          ],
+          "rationale": "Uveitis and chorioretinitis.",
+          "objectiveRef": 1
+        },
+        {
+          "stem": "Which serum change is MOST typical of FIP?",
+          "correct": "Hyperglobulinemia with albumin:globulin ratio <0.6",
+          "distractors": [
+            "Regenerative anemia",
+            "Lymphocytosis",
+            "Hypoglobulinemia"
+          ],
+          "rationale": "~60% have increased globulins.",
+          "objectiveRef": 2
+        },
+        {
+          "stem": "Classic FIP effusion is best described as:",
+          "correct": "Yellow, sticky, high protein, low cell count, pyogranulomatous",
+          "distractors": [
+            "Clear, low protein, acellular",
+            "Milky with high triglycerides",
+            "Opaque with intracellular bacteria"
+          ],
+          "rationale": "Protein >3.5 g/dL, A:G <0.4, culture negative.",
+          "objectiveRef": 2
+        },
+        {
+          "stem": "A negative Rivalta test on an effusion:",
+          "correct": "Makes FIP unlikely",
+          "distractors": [
+            "Confirms FIP",
+            "Indicates lymphoma",
+            "Indicates septic peritonitis"
+          ],
+          "rationale": "91% sensitive, 66% specific; false + with septic effusion and lymphoma.",
+          "objectiveRef": 2
+        },
+        {
+          "stem": "Why are serum coronavirus antibody titers NOT recommended for FIP diagnosis?",
+          "correct": "They only indicate exposure to common enteric coronavirus",
+          "distractors": [
+            "They are always negative in FIP",
+            "They require a bone marrow sample",
+            "They detect FeLV instead"
+          ],
+          "rationale": "33–100% of shelter/cattery cats are exposed.",
+          "objectiveRef": 2
+        },
+        {
+          "stem": "Definitive diagnosis of non-effusive (dry) FIP requires:",
+          "correct": "Tissue biopsy with histopathology and immunohistochemistry",
+          "distractors": [
+            "Hyperglobulinemia alone",
+            "Positive serum antibody titer",
+            "Positive blood PCR"
+          ],
+          "rationale": "Aspirate PCR can support but false positives occur.",
+          "objectiveRef": 2
+        },
+        {
+          "stem": "Standard GS-441524 dose for a cat with effusive FIP and no neuro/ocular signs:",
+          "correct": "15 mg/kg PO once daily",
+          "distractors": [
+            "50 mg/kg IV once",
+            "5 mg/kg PO once daily",
+            "20 mg/kg PO twice daily"
+          ],
+          "rationale": "20 mg/kg for neuro, ocular, or relapse; 84-day course.",
+          "objectiveRef": 3
+        },
+        {
+          "stem": "Remdesivir is preferred initially when the cat:",
+          "correct": "Is unstable, vomiting, or unable to swallow",
+          "distractors": [
+            "Is FeLV positive",
+            "Has dry FIP with good appetite",
+            "Has relapsed after GS"
+          ],
+          "rationale": "15 mg/kg IV SID; switch to GS after 2–5 days of response.",
+          "objectiveRef": 3
+        },
+        {
+          "stem": "Which parameter is expected to normalize LAST during successful GS-441524 therapy?",
+          "correct": "Globulins (6–8 weeks)",
+          "distractors": [
+            "Effusion (2 weeks)",
+            "Fever (1 week)",
+            "Bilirubin (3 weeks)"
+          ],
+          "rationale": "Persistent abnormalities → reconsider diagnosis or co-infection.",
+          "objectiveRef": 3
+        },
+        {
+          "stem": "A cat with neuro FIP is not responding to GS-441524. Which co-infection should you test for and possibly treat with clindamycin?",
+          "correct": "Toxoplasma gondii",
+          "distractors": [
+            "Bartonella",
+            "Dirofilaria",
+            "Giardia"
+          ],
+          "rationale": "FeLV and FIV are other common co-infections.",
+          "objectiveRef": 3
+        }
+      ],
+      "rapidReview": [
+        {
+          "topic": "FIP biology",
+          "fact": "FECV (fecal-oral) mutates → FIPV (macrophages, vasculitis, not transmissible)."
+        },
+        {
+          "topic": "FIP signalment",
+          "fact": "<2 y (55–67%), purebred, multicat, stress, retrovirus+."
+        },
+        {
+          "topic": "FIP signs",
+          "fact": "Effusion 78%, fever ~50% (earliest), neuro 30%, uveitis, granulomas."
+        },
+        {
+          "topic": "FIP labs",
+          "fact": "↑ globulin, A:G <0.6, ↑ bilirubin, lymphopenia, nonregenerative anemia. Effusion protein >3.5, A:G <0.4, low cells."
+        },
+        {
+          "topic": "FIP tests",
+          "fact": "Rivalta rules out; Ab titers useless; IDEXX RealPCR on effusion/tissue; IHC definitive."
+        },
+        {
+          "topic": "FIP treatment",
+          "fact": "GS-441524 15 mg/kg PO SID (20 neuro/ocular/relapse) × 84 d; remdesivir IV if can't swallow; no steroids unless severe neuro."
+        },
+        {
+          "topic": "FIP prognosis",
+          "fact": "Untreated 100% fatal; treated 75–96%; relapse 3.5–23%; test toxoplasma, FeLV, FIV."
+        }
+      ],
+      "notes": [
+        {
+          "type": "discrepancy",
+          "text": "The FDA status of GS-441524 (conditionally FDA approved) is stated as the lecture presents it."
+        }
+      ]
+    }
+  ]
+}

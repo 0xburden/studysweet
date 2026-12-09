@@ -1,0 +1,153 @@
+import { expect, test } from '@playwright/test';
+import { createJobViaApi, freshIp, lecturePdf, waitForJob } from './helpers';
+
+test.describe('study guide flow (mock LLM)', () => {
+  test('upload → progress → viewer → PDF → quiz → JSON round-trip', async ({ page, browser }) => {
+    const ip = freshIp();
+    await page.context().setExtraHTTPHeaders({ 'X-Forwarded-For': ip });
+    const consoleErrors: string[] = [];
+    page.on('console', (m) => {
+      if (m.type() === 'error') consoleErrors.push(m.text());
+    });
+
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'Make a study guide' })).toBeVisible();
+    await page.getByTestId('theme-dark').click();
+    await page.getByTestId('file-input').setInputFiles([
+      { name: 'CKD.pdf', mimeType: 'application/pdf', buffer: await lecturePdf('CKD') },
+      { name: 'Proteinuria.pdf', mimeType: 'application/pdf', buffer: await lecturePdf('Proteinuria') },
+    ]);
+    await expect(page.getByTestId('file-row')).toHaveCount(2);
+    await page.getByTestId('generate').click();
+
+    await page.waitForURL(/\/jobs\/[A-Za-z0-9]+\?theme=dark/);
+    // Result screen
+    await expect(page.getByTestId('viewer')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('notes-panel')).toBeVisible();
+    await expect(page.getByTestId('notes-panel')).toContainText('Discrepancy');
+    const viewer = page.getByTestId('viewer');
+    await expect(viewer.locator('.g-doc')).toHaveAttribute('data-theme', 'dark');
+    await expect(viewer.getByText('Learning objectives answered').first()).toBeVisible();
+    await expect(viewer.locator('.g-mcq')).toHaveCount(30);
+    await expect(viewer.getByText('Things to Remember: Night-Before Rapid Review')).toBeVisible();
+
+    // Theme switch recolors instantly
+    await page.getByTestId('theme-pink').click();
+    await expect(viewer.locator('.g-doc')).toHaveAttribute('data-theme', 'pink');
+
+    // PDF download
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('download-pdf').click()]);
+    expect(download.suggestedFilename()).toMatch(/Study Guide\.pdf$/);
+    const pdfPath = await download.path();
+    const fs = await import('node:fs');
+    expect(fs.readFileSync(pdfPath).subarray(0, 5).toString()).toBe('%PDF-');
+
+    // Quiz
+    await page.getByTestId('tab-quiz').click();
+    await page.getByTestId('start-quiz').click();
+    await expect(page.getByTestId('question-card')).toBeVisible();
+    await page.keyboard.press('1');
+    await expect(page.getByTestId('feedback')).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Question 2 of 30')).toBeVisible();
+
+    // Save .json and reopen it in a fresh context
+    const [jsonDl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('download-json').click()]);
+    const jsonPath = await jsonDl.path();
+    const ctx2 = await browser.newContext({ extraHTTPHeaders: { 'X-Forwarded-For': freshIp() } });
+    const p2 = await ctx2.newPage();
+    await p2.goto('/');
+    await p2.getByTestId('import-input').setInputFiles(jsonPath);
+    await p2.waitForURL(/\/saved/);
+    await expect(p2.getByTestId('viewer').locator('.g-mcq')).toHaveCount(30);
+    const [dl2] = await Promise.all([p2.waitForEvent('download'), p2.getByTestId('download-pdf').click()]);
+    expect(dl2.suggestedFilename()).toMatch(/\.pdf$/);
+    await ctx2.close();
+
+    expect(consoleErrors.filter((e) => !/favicon/i.test(e))).toEqual([]);
+  });
+
+  test('perFile mode yields one guide per PDF', async ({ request }) => {
+    const ip = freshIp();
+    const res = await createJobViaApi(
+      request,
+      ip,
+      [
+        { name: 'a.pdf', buffer: await lecturePdf('A') },
+        { name: 'b.pdf', buffer: await lecturePdf('B') },
+      ],
+      { mode: 'perFile', mcqsPerLecture: 10 },
+    );
+    expect(res.status()).toBe(202);
+    const job = await waitForJob(request, (await res.json()).jobId);
+    expect(job.status).toBe('done');
+    expect(job.guides).toHaveLength(2);
+    for (const g of job.guides) {
+      expect(g.lectures).toHaveLength(1);
+      expect(g.lectures[0].mcqs).toHaveLength(10);
+    }
+  });
+
+  test('cancel stops a running job', async ({ request }) => {
+    const ip = freshIp();
+    const res = await createJobViaApi(request, ip, [
+      { name: 'a.pdf', buffer: await lecturePdf('A') },
+      { name: 'b.pdf', buffer: await lecturePdf('B') },
+      { name: 'c.pdf', buffer: await lecturePdf('C') },
+    ]);
+    const { jobId } = await res.json();
+    expect((await request.delete(`/api/jobs/${jobId}`)).status()).toBe(204);
+    const job = await waitForJob(request, jobId);
+    expect(job.status).toBe('canceled');
+  });
+});
+
+test.describe('guards and errors', () => {
+  test('5th job in an hour from one IP gets a readable 429', async ({ request }) => {
+    const ip = freshIp();
+    const pdf = await lecturePdf('L');
+    for (let i = 0; i < 4; i++) {
+      const res = await createJobViaApi(request, ip, [{ name: `l${i}.pdf`, buffer: pdf }]);
+      expect(res.status(), `job ${i + 1}`).toBe(202);
+      await waitForJob(request, (await res.json()).jobId);
+    }
+    const res = await createJobViaApi(request, ip, [{ name: 'l5.pdf', buffer: pdf }]);
+    expect(res.status()).toBe(429);
+    const body = await res.json();
+    expect(body.error.code).toBe('rate_limited');
+    expect(body.error.message).toMatch(/limit of 4 study guides per hour/);
+  });
+
+  test('rejects non-PDFs by magic bytes with 415', async ({ request }) => {
+    const res = await createJobViaApi(request, freshIp(), [{ name: 'fake.pdf', buffer: Buffer.from('hello, not a pdf') }]);
+    expect(res.status()).toBe(415);
+    expect((await res.json()).error.message).toMatch(/not a PDF/);
+  });
+
+  test('only one concurrent job per IP', async ({ request }) => {
+    const ip = freshIp();
+    const pdf = await lecturePdf('L');
+    const first = await createJobViaApi(request, ip, [{ name: 'a.pdf', buffer: pdf }, { name: 'b.pdf', buffer: pdf }, { name: 'c.pdf', buffer: pdf }]);
+    expect(first.status()).toBe(202);
+    const second = await createJobViaApi(request, ip, [{ name: 'a.pdf', buffer: pdf }]);
+    expect(second.status()).toBe(429);
+    expect((await second.json()).error.message).toMatch(/already have a study guide in progress/);
+    await waitForJob(request, (await first.json()).jobId);
+  });
+
+  test('expired job shows a friendly page', async ({ page }) => {
+    await page.goto('/jobs/doesnotexist1');
+    await expect(page.getByTestId('job-missing')).toContainText('expired or the server restarted');
+  });
+
+  test('print route is token-gated', async ({ request }) => {
+    const res = await request.get('/print/anything?token=1.bad');
+    expect(res.status()).toBe(404);
+  });
+
+  test('health and limits', async ({ request }) => {
+    expect(await (await request.get('/api/health')).json()).toMatchObject({ ok: true });
+    const limits = await (await request.get('/api/limits', { headers: { 'X-Forwarded-For': freshIp() } })).json();
+    expect(limits).toMatchObject({ jobsRemainingThisHour: 4, maxFiles: 10, maxFileMb: 50 });
+  });
+});

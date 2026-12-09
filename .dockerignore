@@ -1,0 +1,13 @@
+.git
+.next
+node_modules
+fixtures
+test-results
+playwright-report
+coverage
+*.log
+.env*
+!.env.example
+STUDY_GUIDE_APP_PLAN.md
+Dockerfile
+.dockerignore

@@ -1,0 +1,1342 @@
+{
+  "title": "CKD, Proteinuria and Hypertension: Exam Study Guide",
+  "shortTitle": "CKD, Proteinuria and Hypertension",
+  "subtitle": "VMEDG 1756 SAMS II | 4 lectures: CKD → Proteinuria → HTN/CKD/Proteinuria case discussion → Hypertension (2024) | 60 MCQs",
+  "sourceCredit": "Drs. Rayhel and Acierno",
+  "courseLabel": "VMEDG 1756 SAMS II",
+  "cover": {
+    "heading": "Numbers you must memorize",
+    "table": {
+      "title": "Numbers you must memorize",
+      "columns": [
+        "Item",
+        "Dogs",
+        "Cats",
+        "Notes"
+      ],
+      "rows": [
+        [
+          "IRIS stage I creatinine / SDMA",
+          "<1.4 / <18",
+          "<1.6 / <18",
+          "Non-azotemic + other evidence of kidney disease."
+        ],
+        [
+          "IRIS stage II",
+          "1.4–2.8 / 18–35",
+          "1.6–2.8 / 18–25",
+          "Creatinine mg/dL; SDMA µg/dL."
+        ],
+        [
+          "IRIS stage III",
+          "2.9–5.0 / 36–54",
+          "2.9–5.0 / 26–38",
+          "Slide text layer reads '16–54' for dogs; IRIS and the handwritten fix say 36–54."
+        ],
+        [
+          "IRIS stage IV",
+          ">5.0 / >54",
+          ">5.0 / >38",
+          "**If creatinine and SDMA disagree, assign the HIGHER stage** (muscle loss lowers creatinine)."
+        ],
+        [
+          "Proteinuria substage (UPC)",
+          "NP <0.2; BP 0.2–0.5; P >0.5",
+          "NP <0.2; BP 0.2–0.4; P >0.4",
+          "Renal proteinuria only; use UPC, never dipstick."
+        ],
+        [
+          "BP substage (SBP, mmHg)",
+          "<140 normotensive (minimal risk); 140–159 prehypertensive (low); 160–179 hypertensive (moderate); ≥180 severe (high)",
+          "Same",
+          "Sighthounds read 10–20 mmHg higher in hospital."
+        ],
+        [
+          "USG categories",
+          "Hypersthenuric >1.030",
+          "Hypersthenuric >1.035",
+          "Hyposthenuric <1.008; isosthenuric 1.008–1.012; minimally concentrated 1.013–1.030 (D) / 1.035 (C)."
+        ],
+        [
+          "When markers change",
+          "USG drops at ~66% nephron loss; azotemia at ~75%",
+          "Same",
+          "SDMA may rise slightly earlier but has high inter-individual variation."
+        ],
+        [
+          "Phosphate targets (start binder above)",
+          "IRIS I & II: P >4.6; III: >5.0; IV: >6.0 mg/dL",
+          "Same",
+          "Cat FGF-23 triggers: I >400, II >500, III & IV >700 pg/mL."
+        ],
+        [
+          "Renal diet",
+          "P 80–130 mg/100 kcal",
+          "Same",
+          "Slide says 'g'; the correct unit is mg/100 kcal. Hypercalcemia: Ca <200 mg/100 kcal, Ca:P <1.4."
+        ],
+        [
+          "Treatment goals",
+          "UPC <0.5 (or >50% drop)",
+          "UPC <0.4 (or >50% drop)",
+          "SBP <160 minimum, <140 optimal; reduce meds if <120 with signs of hypotension."
+        ],
+        [
+          "Calories",
+          "MER = 1.4 × 70 × BW_{kg}^{0.75} kcal/day minimum",
+          "Same",
+          "Give every CKD owner a specific caloric goal."
+        ]
+      ],
+      "caption": null
+    }
+  },
+  "lectures": [
+    {
+      "title": "Chronic Kidney Disease",
+      "shortTitle": "CKD",
+      "lecturer": "Laura Rayhel, DVM, MS, DACVIM (SAIM)",
+      "objectivesKind": "objectives",
+      "objectives": [
+        {
+          "objective": "Apply IRIS staging and substaging",
+          "answer": "Only stage **chronic, stable, renal** disease (not pre-renal azotemia, not AKI, not post-renal proteinuria). **Stage** by creatinine + SDMA (higher stage wins). **Stage I** = non-azotemic with persistent isosthenuria/minimally concentrated urine (extra-renal PU ruled out), abnormal kidneys on palpation or imaging, renal proteinuria, or rising creatinine/SDMA still under cutoff. **Substage** by UPC (renal proteinuria confirmed) and SBP (repeatable: separate days or ≥2 h apart, unless target organ damage already present). Labs do NOT flag stage I–II creatinine, dilute USG, or high P: evaluate actively."
+        },
+        {
+          "objective": "Feline vs canine pathophysiology",
+          "answer": "**Cats:** chronic idiopathic tubulointerstitial nephritis (interstitial inflammation → tubular degeneration, fibrosis, glomerulosclerosis later); cause unknown (tubular lipid? phosphate? calciprotein particles?). 15–30% of cats >12 y; ~14% of deaths in cats >5 y. **Dogs:** idiopathic CKD is RARE; look for a cause: glomerular disease (most important), infection, obstruction, neoplasia, hypercalcemia, hypertension; young dogs: congenital (dysplasia, hypoplasia, PKD)."
+        },
+        {
+          "objective": "Predict sequelae and choose therapy",
+          "answer": "Tubular loss → PU/PD, hypokalemia, hypernatremia, hypercalcemia, hyperphosphatemia, normal-AG acidosis, RAAS activation (HTN), ↓ EPO (via ↓ HIF signaling). Glomerular loss → uremic toxins, hyporexia, gastritis, muscle catabolism, high-AG acidosis. Therapy: renal diet ± phosphate binders, antiemetics, appetite stimulants, laxatives, hydration support, darbepoetin or molidustat, K citrate or NaHCO_{3}, RAAS inhibition for HTN/proteinuria."
+        },
+        {
+          "objective": "Diagnostic, monitoring, treatment plans",
+          "answer": "Rule out mimics (DM, idiopathic hypercalcemia, hyperthyroidism, IBD/small cell lymphoma, pancreatitis, EPI, liver). Minimum: CBC, chem, UA, **TT4 in cats >8–10 y**, ± AUS, PLI, TLI; then SBP, UPC, ionized Ca, FGF-23. Recheck q1–6 wk until stable and goals met; stable I, II, early III: q3–6 mo (Hx/PE, BP, CBC, chem with HCO_{3}, UA ± iCa, UPC, culture); III–IV: individualize (q1–3 mo vs hospice). Prognosis: rapid progression in first 2–3 mo = guarded (MST 287 d, look for AKI); stable I–III = fair–good (MST 894 d)."
+        }
+      ],
+      "keyTables": [],
+      "casesTitle": "IRIS practice cases from the slides (worked)",
+      "cases": [
+        {
+          "case": "15 y FS DSH: creat 2.4, SDMA 23, USG 1.013, UPC 0.5, SBP 168",
+          "question": "",
+          "answer": "**IRIS stage II** (both markers), **proteinuric** (cat >0.4, once renal origin confirmed), **hypertensive** (160–179, moderate risk) once SBP is confirmed repeatable."
+        },
+        {
+          "case": "3 y MC Persian: creat 1.2, SDMA 14, USG 1.038, UPC 0.2, SBP 130; AUS multiple cortical cysts",
+          "question": "",
+          "answer": "**IRIS stage I** (abnormal imaging, likely PKD), borderline proteinuric (0.2–0.4), normotensive."
+        },
+        {
+          "case": "5 y MC Shar Pei: creat 0.9, SDMA 13, USG 1.030, UPC 11, SBP 155",
+          "question": "",
+          "answer": "**IRIS stage I** (renal proteinuria), **proteinuric** (glomerular range, think amyloidosis), prehypertensive."
+        },
+        {
+          "case": "6 y MC DLH: creat 2.6, SDMA 30, USG 1.070, UPC 0.3, SBP 130",
+          "question": "",
+          "answer": "**Do not stage.** Concentrated urine = **pre-renal azotemia**; rehydrate and recheck."
+        }
+      ],
+      "pearls": [
+        {
+          "topic": "Pre-renal vs renal",
+          "pearl": "Azotemia + hypersthenuric urine = pre-renal. Azotemia + USG 1.008–1.030 (D)/1.035 (C) = renal (or extra-renal PU in a dehydrated patient).",
+          "trap": "You cannot blame dehydration for azotemia if the urine is not concentrated."
+        },
+        {
+          "topic": "BUN",
+          "pearl": "Liver makes it from gut ammonia. ↑ with GI bleeding, high-protein diet; ↓ with liver failure.",
+          "trap": "Not a pure GFR marker."
+        },
+        {
+          "topic": "Creatinine",
+          "pearl": "From muscle; ↑ in Greyhounds/Birmans, ↓ with cachexia.",
+          "trap": "Late CKD creatinine underestimates stage: use SDMA."
+        },
+        {
+          "topic": "SDMA",
+          "pearl": "All nucleated cells; not affected by muscle. ↑ hyperthyroidism, ?lymphoma, Greyhounds/Birmans; ↓ DM. Cats >7 y cutoff <18 (younger <14).",
+          "trap": "Rises at roughly the same GFR loss as creatinine."
+        },
+        {
+          "topic": "Physical exam",
+          "pearl": "Small/irregular kidneys; 'big kidney, little kidney'; muscle wasting; pallor/murmur (anemia); retinal lesions (HTN).",
+          "trap": "Hypertension usually has no detectable signs."
+        },
+        {
+          "topic": "Hypokalemia",
+          "pearl": "Higher tubular flow, RAAS, poor intake. Signs: weakness, cervical ventroflexion (cats). Treat K citrate (also alkalinizes).",
+          "trap": "NaHCO_{3} is for normo/hyperkalemic acidosis."
+        },
+        {
+          "topic": "Phosphorus/FGF-23",
+          "pearl": "Early CKD: FGF-23 and PTH keep P normal; later P and FGF-23 spiral. Each +1 mg/dL P ≈ 12% ↑ risk of death.",
+          "trap": "Normal P can hide high FGF-23; renal diet in a cat with normal P can cause hyperCa and muscle loss."
+        },
+        {
+          "topic": "Renal diet",
+          "pearl": "Start when azotemic (IRIS II+) or non-azotemic with high P/FGF-23. Low P, ω-3, K, low Na, alkalinizing, more moisture (canned).",
+          "trap": "'Urinary' diets are for stones, NOT kidney disease."
+        },
+        {
+          "topic": "Phosphate binders",
+          "pearl": "Mix into every meal. Lanthanum 30–60, Al(OH)_{3} 30–100, sevelamer 30–150 mg/kg/day; titrate q4–6 wk; separate other meds by 2 h.",
+          "trap": "Avoid/caution Ca-containing binders (Epakitin, Naraquin, Ca acetate/carbonate): high Ca × P → mineralization."
+        },
+        {
+          "topic": "Al(OH)_{3} AEs",
+          "pearl": "Constipation; chronic high dose: microcytic anemia, CNS toxicity, osteomalacia.",
+          "trap": ""
+        },
+        {
+          "topic": "Hypercalcemia",
+          "pearl": "Ca:P <1.4, soaked chia seeds 1–2 g/cat/day, alendronate 5–20 mg/cat PO weekly on empty stomach.",
+          "trap": "Chase alendronate with water (esophagitis/stricture)."
+        },
+        {
+          "topic": "Antiemetics",
+          "pearl": "Maropitant (NK1, CRTZ): cats 1, dogs 2 mg/kg PO q24h. Ondansetron (5-HT3) 0.5–1 mg/kg q8–12h; may control nausea better.",
+          "trap": "Ondansetron: poor oral bioavailability; serotonin syndrome risk."
+        },
+        {
+          "topic": "Appetite",
+          "pearl": "Mirtazapine (α2 antagonist, 5-HT2/3, H1): cats 2 mg PO or TD q48h in CKD. Capromorelin (ghrelin agonist): dogs 3, cats 2 mg/kg q24h.",
+          "trap": "Mirtazapine: vocalization; capromorelin: bradycardia, hypotension in cats."
+        },
+        {
+          "topic": "Constipation",
+          "pearl": "Hydrate, fix K and Ca, psyllium, PEG 3350, lactulose, cisapride (5-HT4, compounded).",
+          "trap": "Check litter box access and arthritis."
+        },
+        {
+          "topic": "Hydration",
+          "pearl": "Water stations, fountains, flavor; Hydracare 1 pouch/2 kg/day. SC fluids if still dehydrated: cats 75–100 mL q1–3 d.",
+          "trap": "Don't force it; consider the human-animal bond."
+        },
+        {
+          "topic": "Anemia",
+          "pearl": "Trigger PCV <25% or 25–28% >1 mo. **Darbepoetin** 0.75–1 µg/kg SC weekly (dog 0.5) + iron dextran (cat 50 mg IM; dog 10–20 mg/kg, max 300). Target PCV 30–40%, then every other week; withhold if >40%. **Molidustat** (cats only, HIF-PHI) 5 mg/kg PO q24h × 28 d, 7-day break.",
+          "trap": "Avoid epoetin alfa (PRCA). Darbepoetin AEs: HTN, polycythemia, seizures, iron deficiency."
+        },
+        {
+          "topic": "Acidosis IV",
+          "pearl": "HCO_{3} deficit = BW × 0.3 × (desired − patient); give ¼ over 30–60 min, ¼ over 4–6 h; aim pH ~7.2, HCO_{3} 10–15.",
+          "trap": "Oral goal HCO_{3} >16 mEq/L."
+        },
+        {
+          "topic": "Stress leukogram",
+          "pearl": "SMILED; lymphopenia is the most consistent change.",
+          "trap": "Neutrophilia + monocytosis without lymphopenia ≠ stress."
+        },
+        {
+          "topic": "Clinic anxiety",
+          "pearl": "Gabapentin 10 mg/kg or pregabalin 2.5 mg/kg 1–2 h before visits.",
+          "trap": "Both renally excreted: lower doses in CKD."
+        }
+      ],
+      "knowForExam": [
+        "Memorize the IRIS creatinine and SDMA table; higher stage wins.",
+        "Never stage pre-renal, acute, or unstable disease.",
+        "Cats = idiopathic tubulointerstitial nephritis; dogs = find the cause (glomerular disease first).",
+        "USG falls at ~66% nephron loss; azotemia at ~75%.",
+        "Anemia in CKD is normocytic, normochromic, nonregenerative; new thinking = ↓ HIF signaling.",
+        "Renal diet is the mainstay; binders only with food; avoid Ca-containing binders.",
+        "Hypokalemia → K citrate; acidosis with normal/high K → NaHCO_{3}."
+      ],
+      "supplementBox": null,
+      "mcqs": [
+        {
+          "stem": "A 14-year-old cat has creatinine 2.0 mg/dL and SDMA 30 µg/dL with USG 1.014. IRIS stage?",
+          "correct": "Stage III",
+          "distractors": [
+            "Stage I",
+            "Stage IV",
+            "Stage II"
+          ],
+          "rationale": "Creatinine says II, SDMA (26–38) says III: assign the higher stage.",
+          "objectiveRef": 0
+        },
+        {
+          "stem": "A dog has creatinine 3.4 mg/dL, SDMA 40 µg/dL, and USG 1.052. Best interpretation?",
+          "correct": "Pre-renal azotemia; do not apply IRIS staging",
+          "distractors": [
+            "IRIS stage II CKD",
+            "Post-renal azotemia",
+            "IRIS stage III CKD"
+          ],
+          "rationale": "Concentrated urine = kidneys can concentrate.",
+          "objectiveRef": 0
+        },
+        {
+          "stem": "The most common cause of CKD in cats is:",
+          "correct": "Chronic idiopathic tubulointerstitial nephritis",
+          "distractors": [
+            "Amyloidosis",
+            "Immune-complex glomerulonephritis",
+            "Chronic pyelonephritis"
+          ],
+          "rationale": "Dogs: idiopathic is rare, look for a cause.",
+          "objectiveRef": 1
+        },
+        {
+          "stem": "Isosthenuria is defined as USG:",
+          "correct": "1.008–1.012",
+          "distractors": [
+            ">1.035",
+            "<1.008",
+            "1.013–1.030"
+          ],
+          "rationale": "Hyposthenuria <1.008 shows tubules can still dilute.",
+          "objectiveRef": 0
+        },
+        {
+          "stem": "Loss of urine concentrating ability typically appears after loss of about what fraction of functional nephrons?",
+          "correct": "66%",
+          "distractors": [
+            "25%",
+            "50%",
+            "90%"
+          ],
+          "rationale": "Azotemia appears at ~75%.",
+          "objectiveRef": 2
+        },
+        {
+          "stem": "Which marker is NOT affected by muscle mass and is most useful in a cachectic CKD cat?",
+          "correct": "SDMA",
+          "distractors": [
+            "Urine specific gravity",
+            "BUN",
+            "Creatinine"
+          ],
+          "rationale": "Creatinine falls with muscle wasting.",
+          "objectiveRef": 0
+        },
+        {
+          "stem": "A non-azotemic cat has persistently minimally concentrated urine and extra-renal causes of polyuria have been ruled out. This cat is:",
+          "correct": "IRIS stage I",
+          "distractors": [
+            "IRIS stage II",
+            "Normal",
+            "Not stageable"
+          ],
+          "rationale": "Stage I = non-azotemic evidence of kidney disease.",
+          "objectiveRef": 0
+        },
+        {
+          "stem": "Anemia of CKD is classically:",
+          "correct": "Normocytic, normochromic, nonregenerative",
+          "distractors": [
+            "Microcytic, hypochromic, regenerative",
+            "Macrocytic, regenerative",
+            "Hemolytic with spherocytes"
+          ],
+          "rationale": "↓ EPO (↓ HIF signaling), ↓ RBC survival, iron deficiency, chronic disease.",
+          "objectiveRef": 2
+        },
+        {
+          "stem": "Which drug is a HIF-prolyl hydroxylase inhibitor used for anemia in CKD cats?",
+          "correct": "Molidustat",
+          "distractors": [
+            "Capromorelin",
+            "Mirtazapine",
+            "Darbepoetin alfa"
+          ],
+          "rationale": "Cats only, conditional approval; 5 mg/kg PO q24h × 28 d with 7-day break.",
+          "objectiveRef": 2
+        },
+        {
+          "stem": "Why should epoetin alfa be avoided compared with darbepoetin?",
+          "correct": "Higher risk of anti-EPO antibodies causing pure red cell aplasia",
+          "distractors": [
+            "It requires daily IV dosing",
+            "It causes hypokalemia",
+            "It is less likely to raise PCV"
+          ],
+          "rationale": "Both can cause HTN, polycythemia, seizures, iron deficiency.",
+          "objectiveRef": 2
+        },
+        {
+          "stem": "A CKD cat on a renal diet has P 5.4 mg/dL in IRIS stage II. Best next step?",
+          "correct": "Add a non-calcium phosphate binder mixed into each meal",
+          "distractors": [
+            "Stop the renal diet",
+            "Add calcium carbonate",
+            "Recheck in 1 year"
+          ],
+          "rationale": "Stage II target P ≤4.6; avoid Ca-containing binders.",
+          "objectiveRef": 2
+        },
+        {
+          "stem": "Which phosphate binder adverse effect is linked to chronic high doses?",
+          "correct": "Aluminum hydroxide: microcytic anemia, CNS toxicity, osteomalacia",
+          "distractors": [
+            "Sevelamer: hyperkalemia",
+            "Lanthanum: aplastic anemia",
+            "Lanthanum: hypercalcemia"
+          ],
+          "rationale": "All binders interfere with other oral meds: separate by 2 h.",
+          "objectiveRef": 2
+        },
+        {
+          "stem": "A hypokalemic, acidotic CKD cat is best supplemented with:",
+          "correct": "Potassium citrate",
+          "distractors": [
+            "Sodium bicarbonate",
+            "Ammonium chloride",
+            "Potassium chloride in water only"
+          ],
+          "rationale": "Citrate is converted to bicarbonate by the liver; NaHCO_{3} is for normo/hyperkalemic acidosis.",
+          "objectiveRef": 2
+        },
+        {
+          "stem": "Which statement about 'urinary' diets is correct?",
+          "correct": "They are for urolith management, not CKD",
+          "distractors": [
+            "They are preferred in IRIS stage IV",
+            "They are lower in phosphorus than renal diets",
+            "They are the same as renal diets"
+          ],
+          "rationale": "Renal diets restrict P; urinary diets target urine conditions.",
+          "objectiveRef": 2
+        },
+        {
+          "stem": "A CKD cat's azotemia is rapidly worsening in the first 2 months after diagnosis. Priority?",
+          "correct": "Search for concurrent AKI (acute-on-chronic injury)",
+          "distractors": [
+            "Stop all monitoring",
+            "Euthanize; prognosis is hopeless",
+            "Increase dietary protein"
+          ],
+          "rationale": "Rapid progression = guarded (MST 287 d); stable I–III MST 894 d.",
+          "objectiveRef": 3
+        }
+      ],
+      "rapidReview": [
+        {
+          "topic": "IRIS staging",
+          "fact": "Stage only chronic, stable, renal disease; creatinine + SDMA, higher stage wins; substage by UPC and SBP."
+        },
+        {
+          "topic": "CKD causes",
+          "fact": "Cats: idiopathic tubulointerstitial nephritis. Dogs: find the cause (glomerular first)."
+        },
+        {
+          "topic": "Pre-renal vs renal",
+          "fact": "Azotemia + concentrated urine = pre-renal; azotemia + USG 1.008–1.030 (D)/1.035 (C) = renal."
+        },
+        {
+          "topic": "Renal diet",
+          "fact": "Renal diet (P 80–130 mg/100 kcal) when azotemic; binders with every meal; avoid Ca-based binders; separate meds 2 h."
+        },
+        {
+          "topic": "Phosphate binders",
+          "fact": "Binder P triggers: I–II >4.6, III >5.0, IV >6.0 mg/dL. FGF-23 cat: 400 / 500 / 700 / 700."
+        },
+        {
+          "topic": "Anemia",
+          "fact": "Anemia: darbepoetin (not epoetin) + iron, or molidustat (cats); trigger PCV <25% or 25–28% >1 mo; target 30–40%."
+        },
+        {
+          "topic": "Potassium and acidosis",
+          "fact": "Hypokalemia → K citrate; acidosis with normal K → NaHCO_{3}; goal HCO_{3} >16."
+        },
+        {
+          "topic": "Prognosis",
+          "fact": "Stable stage I–III MST ~894 d; rapid early progression MST ~287 d → look for AKI."
+        }
+      ],
+      "notes": [
+        {
+          "type": "discrepancy",
+          "text": "Dog IRIS stage III SDMA: the slide text layer reads 16–54; IRIS and the handwritten fix say 36–54 (36–54 used)."
+        },
+        {
+          "type": "correction",
+          "text": "Renal diet phosphorus: the slide says 'g'; the correct unit is mg per 100 kcal (P 80–130 mg/100 kcal)."
+        },
+        {
+          "type": "added",
+          "text": "The IRIS proteinuria substage cutoffs (0.2/0.4/0.5) are standard values; the lectures support the cutoffs as treatment goals."
+        }
+      ]
+    },
+    {
+      "title": "Proteinuria",
+      "shortTitle": "Proteinuria",
+      "lecturer": "Laura Rayhel, DVM, MS, DACVIM (SAIM)",
+      "objectivesKind": "objectives",
+      "objectives": [
+        {
+          "objective": "Hypoalbuminemia vs globulins, liver function, inflammation",
+          "answer": "Albumin (small, liver-made, main oncotic protein) falls with: **liver failure**, **negative acute phase response** (inflammation), or **loss** (PLE, PLN, burns/exudates, hemorrhage). Globulins: 20% α/β acute-phase proteins (liver), 80% γ immunoglobulins (plasma cells); too large to cross the glomerulus. So: **↓ albumin with normal/↑ globulin** → PLN, liver failure, or inflammation; **↓ albumin + ↓ globulin (panhypoproteinemia)** → PLE, exudative loss, hemorrhage. Use liver function tests (e.g. bile acids, plus low BUN, glucose, cholesterol) to rule liver in or out, and look for inflammation."
+        },
+        {
+          "objective": "Pre-renal, renal, post-renal proteinuria",
+          "answer": "**Pre-renal:** too many small proteins (Hb, Mb, Bence-Jones light chains, very high-protein diet), high filtration pressure (systemic HTN, RAAS glomerular HTN), or transient permeability (shock, fever, seizure, pregnancy, exercise, inflammation). Dx: history, PE, CBC, chem, BP. **Renal:** leaky glomerulus or failing proximal tubule (or protein from damaged tubular cells). **Post-renal:** protein added after the nephron (bacterial cystitis, FIC, urothelial carcinoma, gross hematuria); Dx sediment. Renal is split into **tubular (UPC usually <2.0)** and **glomerular (UPC >2.0)**. Contrast azotemia: pre-renal = low perfusion; renal = nephron loss; post-renal = obstruction/rupture."
+        },
+        {
+          "objective": "Dipstick vs UPC; sampling",
+          "answer": "Dipstick gives a range, is most sensitive to albumin, false positive with very concentrated urine (trace–1+ may be normal if USG >1.025) or pH >8.0; cannot decide intervention or monitor. **UPC**: a number, unaffected by USG or pH, for **renal proteinuria only**; up to 50% day-to-day variation. Ideal sample: **pooled 3-day sample** (equal volumes from 3 consecutive days). Mild: confirm persistence with 2–3 UPCs weeks apart; severe: act after one."
+        },
+        {
+          "objective": "Differentials: tubular vs glomerular",
+          "answer": "**Tubular:** Fanconi syndrome (Basenji; chicken jerky; chlorambucil in cats): glucosuria with normoglycemia, isosthenuria, high urine bicarbonate, UPC <2; acute tubular necrosis (nephrotoxins, leptospirosis, ischemia) with casts. **Glomerular:** ICGN (50% dogs, 75% cats; Lyme, leishmaniosis, ?FeLV/FIV, ehrlichia, anaplasma, cocci, SLE), amyloidosis (1/6 dogs; Shar Pei, Abyssinian, Siamese), glomerulosclerosis (20% dogs; FSGS, minimal change, familial: Soft-Coated Wheaten, Bernese, Brittany, Rottweiler, Samoyed, English Cocker, Dalmatian, Bull Terrier). Also steroids, HAC, DM."
+        },
+        {
+          "objective": "Nephrotic syndrome",
+          "answer": "**Renal proteinuria + hypoalbuminemia + edema/effusion + hypercholesterolemia.** Edema from lost oncotic pressure; cholesterol from increased hepatic lipoprotein synthesis as the liver tries to replace protein. Pathognomonic for glomerular proteinuria; azotemia is NOT required."
+        },
+        {
+          "objective": "Diagnostic, treatment, monitoring plan",
+          "answer": "Rule out pre/post-renal, quantify with UPC and confirm persistence. Definitive Dx: **renal biopsy** with light, electron and immunofluorescence microscopy (otherwise 25% misdiagnosed); main risk hemorrhage. Empirical immunosuppression if no biopsy: UPC persistently >2, no contraindication, familial and amyloid unlikely, and severe disease (UPC >5, creatinine >3, rapidly progressive azotemia, hypoalbuminemia, nephrotic syndrome). General: **RAAS inhibition** (telmisartan first; ACEi less effective), protein-restricted (late) renal diet, BP control, **thromboprophylaxis** (clopidogrel ± apixaban/rivaroxaban), CKD supportive care. Specific: ICGN = mycophenolate, chlorambucil, azathioprine, cyclophosphamide (3+ mo to respond); amyloid = colchicine, DMSO (slow deposition only). Goals: UPC <0.2 ideal, <0.4 cats/<0.5 dogs, or >50% reduction."
+        }
+      ],
+      "keyTables": [],
+      "casesTitle": null,
+      "cases": [],
+      "pearls": [
+        {
+          "topic": "Why treat proteinuria",
+          "pearl": "Protein in tubular fluid is proinflammatory and profibrotic: proteinuria both indicates and perpetuates kidney disease.",
+          "trap": "Non-azotemic dogs can still have life-threatening PLN."
+        },
+        {
+          "topic": "Pre-renal proteins",
+          "pearl": "Hb, Mb and light chains may not show on dipstick (dipstick favors albumin).",
+          "trap": "Negative dipstick does not exclude Bence-Jones proteinuria."
+        },
+        {
+          "topic": "Post-renal",
+          "pearl": "Only gross hematuria (visibly discolored) adds meaningful protein.",
+          "trap": "Run UPC only on an inactive sediment."
+        },
+        {
+          "topic": "RAAS physiology",
+          "pearl": "Angiotensin II constricts the efferent arteriole → ↑ glomerular capillary pressure → more protein filtered; also aldosterone, vasoconstriction, fibrosis.",
+          "trap": "RAAS inhibitors dilate the EFFERENT arteriole."
+        },
+        {
+          "topic": "RAAS inhibitor AEs",
+          "pearl": "Progressive azotemia, ischemic AKI vulnerability, hyperkalemia.",
+          "trap": "Stop/switch if marked azotemia, illness, hypotension, or K >6.5."
+        },
+        {
+          "topic": "Telmisartan use",
+          "pearl": "Start ¼–½ dose if already azotemic; recheck pooled UPC, BP, renal values, K q1–4 wk; titrate by 0.25–0.5 mg/kg.",
+          "trap": "ACEi (benazepril, enalapril) less effective than ARBs."
+        },
+        {
+          "topic": "Hypercoagulability",
+          "pearl": "Antithrombin loss in urine, platelet hypersensitivity, inflammation → thromboembolism.",
+          "trap": "Clopidogrel is the backbone."
+        },
+        {
+          "topic": "Diet",
+          "pearl": "Avoid 'early' renal diets in proteinuric patients (more protein); late renal or some hepatic diets OK.",
+          "trap": ""
+        },
+        {
+          "topic": "Fanconi prognosis",
+          "pearl": "MST ~5 y, >80% good QOL; monitor UTI, acidosis (K citrate), azotemia.",
+          "trap": "Urine glucose = bacteria food."
+        },
+        {
+          "topic": "Prognosis",
+          "pearl": "Severe/rapid cases MST 20–90 d; better if UPC can be kept <2.",
+          "trap": "Early intervention can be lifesaving."
+        }
+      ],
+      "knowForExam": [
+        "UPC >2.0 = likely glomerular; abnormal but <2.0 = likely tubular.",
+        "Nephrotic syndrome: proteinuria + hypoalbuminemia + edema/effusion + hypercholesterolemia; glomerular until proven otherwise.",
+        "Panhypoproteinemia suggests PLE/blood loss; isolated hypoalbuminemia suggests PLN, liver failure, or inflammation.",
+        "Dipstick false positives: USG >1.025, pH >8.0. UPC: pooled 3-day sample.",
+        "ICGN is the most common glomerular disease and the only one that responds to immunosuppression.",
+        "Biopsy needs light + EM + IF microscopy."
+      ],
+      "supplementBox": null,
+      "mcqs": [
+        {
+          "stem": "A dog has hypoalbuminemia with normal globulins, normal bile acids, and no inflammation. Most likely source?",
+          "correct": "Protein-losing nephropathy",
+          "distractors": [
+            "Liver failure",
+            "Protein-losing enteropathy",
+            "Hemorrhage"
+          ],
+          "rationale": "Globulins are too large to be lost through the glomerulus.",
+          "objectiveRef": 0
+        },
+        {
+          "stem": "Panhypoproteinemia (low albumin AND globulin) most suggests:",
+          "correct": "Protein-losing enteropathy or blood loss",
+          "distractors": [
+            "Negative acute phase response",
+            "Hepatic failure",
+            "Glomerular disease"
+          ],
+          "rationale": "PLN spares globulins.",
+          "objectiveRef": 0
+        },
+        {
+          "stem": "A urine dipstick shows 1+ protein at USG 1.045 and pH 6.5 with an inactive sediment. Best interpretation?",
+          "correct": "May be normal because the urine is highly concentrated",
+          "distractors": [
+            "Indicates tubular proteinuria",
+            "Confirms glomerular disease",
+            "Confirms nephrotic syndrome"
+          ],
+          "rationale": "Trace–1+ in USG >1.025 can be normal; quantify with UPC if needed.",
+          "objectiveRef": 2
+        },
+        {
+          "stem": "Which urine pH can cause a false-positive dipstick protein?",
+          "correct": ">8.0",
+          "distractors": [
+            "7.0",
+            "5.5",
+            "6.0"
+          ],
+          "rationale": "Very basic urine reacts with the pad.",
+          "objectiveRef": 2
+        },
+        {
+          "stem": "The ideal sample for UPC testing is:",
+          "correct": "A pooled sample of equal volumes from 3 consecutive days",
+          "distractors": [
+            "Any sample with gross hematuria",
+            "A single cystocentesis after exercise",
+            "A free-catch sample with active sediment"
+          ],
+          "rationale": "UPC varies up to 50% day to day.",
+          "objectiveRef": 2
+        },
+        {
+          "stem": "Proteinuria due to systemic hypertension is classified as:",
+          "correct": "Pre-renal",
+          "distractors": [
+            "Not proteinuria",
+            "Post-renal",
+            "Tubular"
+          ],
+          "rationale": "Increased filtration pressure; also Hb, Mb, Bence-Jones, transient causes.",
+          "objectiveRef": 1
+        },
+        {
+          "stem": "A dog with bacterial cystitis has proteinuria and pyuria. Classification?",
+          "correct": "Post-renal",
+          "distractors": [
+            "Glomerular",
+            "Tubular",
+            "Pre-renal"
+          ],
+          "rationale": "Diagnose with sediment and treat the cause; don't run UPC with active sediment.",
+          "objectiveRef": 1
+        },
+        {
+          "stem": "A UPC of 6.5 most likely indicates:",
+          "correct": "Glomerular proteinuria",
+          "distractors": [
+            "Post-renal proteinuria",
+            "Normal variation",
+            "Tubular proteinuria"
+          ],
+          "rationale": "UPC >2.0 suggests glomerular origin.",
+          "objectiveRef": 3
+        },
+        {
+          "stem": "Glucosuria with normoglycemia, isosthenuria, and UPC 1.2 in a dog fed chicken jerky treats suggests:",
+          "correct": "Acquired Fanconi syndrome",
+          "distractors": [
+            "ICGN",
+            "Diabetes mellitus",
+            "Amyloidosis"
+          ],
+          "rationale": "Proximal tubular reabsorptive defect; Basenjis inherited.",
+          "objectiveRef": 3
+        },
+        {
+          "stem": "Which of the following is NOT a component of nephrotic syndrome?",
+          "correct": "Azotemia",
+          "distractors": [
+            "Hypoalbuminemia",
+            "Renal proteinuria",
+            "Hypercholesterolemia"
+          ],
+          "rationale": "Fourth component is edema or effusion; azotemia not required.",
+          "objectiveRef": 4
+        },
+        {
+          "stem": "Hypercholesterolemia in nephrotic syndrome is thought to result from:",
+          "correct": "Increased hepatic lipoprotein synthesis",
+          "distractors": [
+            "Hypothyroidism",
+            "High-fat diet",
+            "Urinary loss of cholesterol"
+          ],
+          "rationale": "The liver ramps up protein synthesis.",
+          "objectiveRef": 4
+        },
+        {
+          "stem": "The most common cause of glomerular proteinuria in both dogs and cats is:",
+          "correct": "Immune-complex glomerulonephritis",
+          "distractors": [
+            "Minimal change disease",
+            "Fanconi syndrome",
+            "Amyloidosis"
+          ],
+          "rationale": "50% of dogs, 75% of cats; can respond to immunosuppression.",
+          "objectiveRef": 3
+        },
+        {
+          "stem": "A Chinese Shar Pei with recurrent joint swelling and UPC 11 most likely has:",
+          "correct": "Amyloidosis",
+          "distractors": [
+            "Post-renal proteinuria",
+            "Fanconi syndrome",
+            "Leptospirosis"
+          ],
+          "rationale": "Also Abyssinian and Siamese cats; colchicine/DMSO only slow deposition.",
+          "objectiveRef": 3
+        },
+        {
+          "stem": "RAAS inhibitors reduce proteinuria mainly by:",
+          "correct": "Dilating the efferent arteriole to lower glomerular capillary pressure",
+          "distractors": [
+            "Constricting the afferent arteriole",
+            "Increasing aldosterone",
+            "Increasing GFR"
+          ],
+          "rationale": "Cost: reduced GFR, hyperkalemia.",
+          "objectiveRef": 5
+        },
+        {
+          "stem": "Which drug is recommended for thromboprophylaxis in protein-losing nephropathy?",
+          "correct": "Clopidogrel",
+          "distractors": [
+            "Lanthanum",
+            "Prednisone",
+            "Furosemide"
+          ],
+          "rationale": "± anti-Xa drug; antithrombin is lost in urine.",
+          "objectiveRef": 5
+        }
+      ],
+      "rapidReview": [
+        {
+          "topic": "Proteinuria origin",
+          "fact": "Pre-renal (Hb, Mb, light chains, HTN, transient), renal (glomerular or tubular), post-renal (inflammation, gross hematuria)."
+        },
+        {
+          "topic": "UPC",
+          "fact": "UPC >2 glomerular; <2 tubular. Pooled 3-day sample. Dipstick false + at USG >1.025 or pH >8."
+        },
+        {
+          "topic": "Nephrotic syndrome",
+          "fact": "Nephrotic syndrome = proteinuria + hypoalbuminemia + edema/effusion + hypercholesterolemia."
+        },
+        {
+          "topic": "Glomerular disease",
+          "fact": "ICGN most common, treat with immunosuppression; amyloid (Shar Pei) colchicine/DMSO slow only; biopsy needs LM + EM + IF."
+        },
+        {
+          "topic": "Treatment",
+          "fact": "Telmisartan > ACEi; clopidogrel; protein-restricted diet. Stop RAASi if K >6.5, marked azotemia, hypotension."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "title": "Hypertension, Proteinuria and CKD (Case Discussion)",
+      "shortTitle": "Discussion",
+      "lecturer": "Fifi: 12-year-old FS DSH | Laura Rayhel, DVM, MS, DACVIM (SAIM)",
+      "objectivesKind": "objectives",
+      "objectives": [
+        {
+          "objective": "Problems and lumping",
+          "answer": "History: large urine clumps + filling water bowl (**PU/PD**), small hard feces (**constipation**), lethargy, vomiting 1–2×/wk, unknown intake. PE: BCS 4/9 with **moderate muscle wasting**, II/VI parasternal murmur + **pale MM** (anemia), prolonged skin tent, tacky MM, doughy abdomen = **dehydration ≈ 6–8%**. Lump PU/PD, vomiting, weight/muscle loss, dehydration, constipation, anemia → CKD."
+        },
+        {
+          "objective": "Differentials",
+          "answer": "CKD, hyperthyroidism, diabetes mellitus, idiopathic hypercalcemia, chronic enteropathy/small cell lymphoma, pancreatitis, liver disease; murmur: anemia vs cardiomyopathy (hyperthyroid or HTN-related)."
+        },
+        {
+          "objective": "Tests today",
+          "answer": "CBC, chemistry, UA (USG **1.011 = isosthenuric** while dehydrated → renal), TT4, BP (failed in clinic → return)."
+        },
+        {
+          "objective": "Labwork interpretation",
+          "answer": "Anemia: normocytic, normochromic, nonregenerative (CKD). Leukon: stress (lymphopenia). Azotemia: **renal** (dilute urine while dehydrated). High albumin: **hemoconcentration** (dehydration). High Ca: CKD-associated hypercalcemia (check ionized Ca). P: compare with IRIS target for the stage, not the lab range. Low K: tubular loss, RAAS, poor intake. **TCO_{2} ≈ bicarbonate**; low = metabolic acidosis (impaired acid excretion and uremic acids)."
+        },
+        {
+          "objective": "Additional tests",
+          "answer": "Repeat SBP with gabapentin and low-stress handling; record the conditions (who, cuff size, site, position, all readings, final mean); **UPC**; **ionized calcium**; repeat kidney values for stability (staging requires stable disease); FGF-23 if P is in target."
+        },
+        {
+          "objective": "Treatment plan",
+          "answer": "Early renal diet (Hill's k/d Early Support or RC Renal Support Early Consult, dry or canned) fed to ≥1.4 × 70 × BW^{0.75} kcal/day; gabapentin 5 mg/kg PO 1–2 h before visits; **telmisartan 0.5 mg/kg PO q24h** (low starting dose because azotemic); mirtazapine 1.75-inch strip to inner pinna q48h (gloves, alternate ears); **molidustat 5 mg/kg PO q24h × 28 d** (7-day break; repeat PRN); water stations; log food and water."
+        },
+        {
+          "objective": "Rechecks",
+          "answer": "**3 days:** Doppler SBP, fundic exam (target organ damage). **2 weeks:** SBP, fundic, PCV/TP, renal values and electrolytes (telmisartan AEs, molidustat response). **4–6 weeks:** SBP, fundic, CBC/chem/UA, UPC (BP and proteinuria control, diet effect on P, Ca, K, acidosis). If P <4.6 → FGF-23."
+        }
+      ],
+      "keyTables": [
+        {
+          "title": "Blood pressure technique",
+          "columns": [
+            "Item",
+            "Doppler",
+            "Oscillometric"
+          ],
+          "rows": [
+            [
+              "Measures",
+              "Systolic only",
+              "Systolic, diastolic, mean"
+            ],
+            [
+              "Limitations",
+              "Harder with peripheral vasoconstriction; more technically challenging",
+              "Less accurate in bradycardia; inaccurate in patients <7 kg and moving patients (shivering, panting)"
+            ],
+            [
+              "Advantages",
+              "Preferred in cats and small patients",
+              "Easy, automated"
+            ]
+          ],
+          "caption": "Positioning: lateral recumbency, 'up' limb, cuff at **heart level** (limb too high → falsely LOW; too low → falsely HIGH). Cuff width **30–40% of limb circumference** (too wide → falsely low; too narrow → falsely high). Quiet room, acclimation, owner present, same operator, discard first reading, average 5–7 consistent values."
+        },
+        {
+          "title": "Antihypertensive comparison (from the discussion table)",
+          "columns": [
+            "",
+            "ARB (telmisartan)",
+            "ACEi (benazepril ± enalapril)",
+            "CCB (amlodipine)"
+          ],
+          "rows": [
+            [
+              "HTN mechanism",
+              "Blocks angiotensin II receptor",
+              "Reduces angiotensin II production",
+              "Blocks Ca influx into vascular smooth muscle"
+            ],
+            [
+              "Antiproteinuric?",
+              "Yes: efferent dilation",
+              "Yes: efferent dilation",
+              "**No**"
+            ],
+            [
+              "Expected SBP drop",
+              "~24 mmHg",
+              "5–10 mmHg",
+              "28–49 mmHg"
+            ],
+            [
+              "Time to max effect",
+              "28 days",
+              "7–14 days?",
+              "7 days"
+            ],
+            [
+              "Adverse effects",
+              "↓ GFR, hyperkalemia, hypotension, V/D, ischemic AKI risk; uncommon anemia, ↑ liver enzymes",
+              "Anorexia, V/D, ↓ GFR, hyperkalemia, ataxia",
+              "Inappetence, V/D, hypotension, **gingival hyperplasia and peripheral edema (dogs)**"
+            ],
+            [
+              "Notes",
+              "Not evaluated with SBP >200",
+              "Enalapril poor in cats; **benazepril preferred with low GFR** (renal + hepatic clearance); ACE escape over time",
+              "Dogs: afferent dilation → glomerular HTN/sclerosis; RAAS activation with chronic use → combine with RAASi"
+            ]
+          ],
+          "caption": "**Choosing a regimen:** most dogs and cats: **telmisartan monotherapy first**; titrate or add amlodipine if still hypertensive after 28 days. Cat with SBP >200 or emergency: amlodipine ± RAASi. Dog with SBP >200 or emergency: **amlodipine + RAASi** (never amlodipine alone). Severe azotemia: ARB with caution, consider amlodipine + ACEi. Mild/questionable HTN: maybe an ACEi."
+        }
+      ],
+      "casesTitle": null,
+      "cases": [],
+      "pearls": [],
+      "knowForExam": [
+        "Dilute urine (1.011) in a dehydrated cat = renal azotemia; high albumin = hemoconcentration.",
+        "TCO_{2} approximates bicarbonate; low = metabolic acidosis.",
+        "BP: heart level, cuff 30–40% of limb circumference, record everything, gabapentin and calm conditions.",
+        "Amlodipine is not antiproteinuric; in dogs never use it alone.",
+        "Recheck in 3 days for TOD, 2 weeks for telmisartan AEs and molidustat, 4–6 weeks for BP/UPC/diet effects."
+      ],
+      "supplementBox": null,
+      "mcqs": [
+        {
+          "stem": "Fifi has a prolonged skin tent, tacky mucous membranes, and is otherwise stable. Estimated dehydration?",
+          "correct": "About 6–8%",
+          "distractors": [
+            ">15%",
+            "<5%",
+            "10–12%"
+          ],
+          "rationale": "Prolonged tent + tacky MM; sunken eyes and shock suggest 10–12%+.",
+          "objectiveRef": 0
+        },
+        {
+          "stem": "Fifi is azotemic and dehydrated with USG 1.011. The azotemia is best classified as:",
+          "correct": "Renal",
+          "distractors": [
+            "Pre-renal",
+            "Post-renal",
+            "Not interpretable"
+          ],
+          "rationale": "Inappropriately dilute urine during dehydration.",
+          "objectiveRef": 3
+        },
+        {
+          "stem": "Fifi's albumin is mildly high. The most likely reason is:",
+          "correct": "Hemoconcentration from dehydration",
+          "distractors": [
+            "Hepatic overproduction",
+            "Inflammation",
+            "Glomerular disease"
+          ],
+          "rationale": "Rehydration should normalize it.",
+          "objectiveRef": 3
+        },
+        {
+          "stem": "TCO_{2} on a chemistry panel is used as an estimate of:",
+          "correct": "Bicarbonate",
+          "distractors": [
+            "Anion gap",
+            "Ionized calcium",
+            "Carbon monoxide"
+          ],
+          "rationale": "Low TCO_{2} = metabolic acidosis.",
+          "objectiveRef": 3
+        },
+        {
+          "stem": "Ideal positioning for indirect BP in a cat:",
+          "correct": "Lateral recumbency, cuff on the 'up' limb at heart level",
+          "distractors": [
+            "Dorsal recumbency, limb above the heart",
+            "Sternal, limb hanging below the table",
+            "Standing, cuff on the tail held high"
+          ],
+          "rationale": "Limb too high falsely lowers, too low falsely raises BP.",
+          "objectiveRef": 4
+        },
+        {
+          "stem": "A Doppler cuff that is too narrow will:",
+          "correct": "Falsely increase the BP reading",
+          "distractors": [
+            "Falsely decrease the BP reading",
+            "Measure diastolic instead",
+            "Have no effect"
+          ],
+          "rationale": "Cuff width 30–40% of limb circumference.",
+          "objectiveRef": 4
+        },
+        {
+          "stem": "An advantage of Doppler over oscillometric BP in a 4-kg cat is that oscillometric devices:",
+          "correct": "Are inaccurate in patients under 7 kg",
+          "distractors": [
+            "Cannot be automated",
+            "Require more technical skill",
+            "Measure only systolic pressure"
+          ],
+          "rationale": "Oscillometric also struggles with movement and bradycardia.",
+          "objectiveRef": 4
+        },
+        {
+          "stem": "To get an accurate BP on Fifi's next visit, the best strategy is:",
+          "correct": "Gabapentin before the visit, quiet room, acclimation, and record all conditions",
+          "distractors": [
+            "Measure immediately on arrival",
+            "Use the first reading only",
+            "Sedate with ketamine"
+          ],
+          "rationale": "Situational ('white coat') hypertension is common.",
+          "objectiveRef": 4
+        },
+        {
+          "stem": "Which antihypertensive has NO antiproteinuric effect?",
+          "correct": "Amlodipine",
+          "distractors": [
+            "Enalapril",
+            "Telmisartan",
+            "Benazepril"
+          ],
+          "rationale": "It does not dilate the efferent arteriole.",
+          "objectiveRef": 5
+        },
+        {
+          "stem": "The first-choice antihypertensive for most hypertensive dogs and cats in this lecture is:",
+          "correct": "Telmisartan",
+          "distractors": [
+            "Enalapril",
+            "Amlodipine alone",
+            "Atenolol"
+          ],
+          "rationale": "Titrate or add amlodipine if still hypertensive after 28 days.",
+          "objectiveRef": 5
+        },
+        {
+          "stem": "A dog has SBP 215 mmHg with retinal hemorrhage. Best regimen?",
+          "correct": "Amlodipine plus a RAAS inhibitor",
+          "distractors": [
+            "No treatment until 3 more visits",
+            "Amlodipine alone",
+            "Enalapril alone"
+          ],
+          "rationale": "Amlodipine alone in dogs activates RAAS and may cause glomerular hypertension.",
+          "objectiveRef": 5
+        },
+        {
+          "stem": "Why is benazepril preferred over enalapril in patients with reduced GFR?",
+          "correct": "It is cleared both renally and hepatically",
+          "distractors": [
+            "It does not affect potassium",
+            "It is a calcium channel blocker",
+            "It lowers BP the most"
+          ],
+          "rationale": "Enalapril also has poor efficacy in cats.",
+          "objectiveRef": 5
+        },
+        {
+          "stem": "An adverse effect of amlodipine specific to dogs is:",
+          "correct": "Gingival hyperplasia",
+          "distractors": [
+            "Pure red cell aplasia",
+            "Hyperkalemia",
+            "Hypercalcemia"
+          ],
+          "rationale": "Also diffuse peripheral edema.",
+          "objectiveRef": 5
+        },
+        {
+          "stem": "Fifi starts telmisartan at a reduced dose because she is azotemic. When should renal values, K, and SBP first be rechecked for adverse effects?",
+          "correct": "2–4 weeks",
+          "distractors": [
+            "Only if she stops eating",
+            "6 months",
+            "24 hours"
+          ],
+          "rationale": "BP/UPC efficacy at ~4 weeks; max effect at 28 days.",
+          "objectiveRef": 6
+        },
+        {
+          "stem": "Fifi is anemic. Which therapy was chosen in the case plan?",
+          "correct": "Molidustat 5 mg/kg PO q24h × 28 days with a 7-day break",
+          "distractors": [
+            "Epoetin alfa weekly",
+            "Iron alone",
+            "Whole blood transfusion monthly"
+          ],
+          "rationale": "Recheck PCV at 2 weeks.",
+          "objectiveRef": 5
+        }
+      ],
+      "rapidReview": [
+        {
+          "topic": "Fifi's labs",
+          "fact": "Fifi: renal azotemia (USG 1.011), hemoconcentration, stress leukogram, nonregenerative anemia, low TCO_{2} = acidosis."
+        },
+        {
+          "topic": "BP technique",
+          "fact": "BP at heart level, lateral, cuff 30–40% limb; Doppler for small cats; oscillometric poor <7 kg."
+        },
+        {
+          "topic": "Drug choice",
+          "fact": "Telmisartan first; amlodipine for SBP >200 (cats) and with RAASi in dogs; amlodipine not antiproteinuric."
+        },
+        {
+          "topic": "Rechecks",
+          "fact": "Rechecks: 3 d (TOD), 2 wk (AEs, PCV), 4–6 wk (BP, UPC, diet effects)."
+        }
+      ],
+      "notes": [
+        {
+          "type": "unreadable",
+          "text": "Fifi's lab values were not readable in the student copy, so interpretations follow the slide questions and lecture logic."
+        },
+        {
+          "type": "added",
+          "text": "The 6–8% dehydration estimate is a standard value rather than a figure stated in the lecture."
+        }
+      ]
+    },
+    {
+      "title": "Hypertension: Diagnosis and Treatment",
+      "shortTitle": "Hypertension",
+      "lecturer": "Mark J. Acierno, MBA, DVM, DACVIM | 2024",
+      "objectivesKind": "objectives",
+      "objectives": [
+        {
+          "objective": "Define the population at risk",
+          "answer": "Humans: >90% idiopathic (primary). Animals: mostly **secondary** (most dogs, >80% of cats). Dog study (1996): renal disease 41%, diabetes 20%, thyroid 18%, Cushing's 14%, Addison's 4%, liver 3%. Risks: kidney disease (AKI, CKD), hepatic disease (dogs), DM (dogs), thyroid, hyperadrenocorticism; drugs (EPO, phenylpropanolamine, steroids); uncommon: polycythemia, pheochromocytoma, hyperaldosteronism."
+        },
+        {
+          "objective": "Target organ damage (TOD)",
+          "answer": "Driven by pressure and RAAS activation. **Eye:** retinopathy (edema, exudate, tortuous vessels, hemorrhage), choroidopathy, ischemic necrosis, **retinal detachment**. **Heart:** increased afterload → LVH, mitral insufficiency, murmurs/gallops. **Brain:** hypertensive encephalopathy (ataxia, depression, disorientation, seizure, coma, death) in 29–46% of hypertensive cats. **Kidney:** fibrosis, sclerosis, proteinuria, faster progression, increased mortality."
+        },
+        {
+          "objective": "BP categories by TOD risk",
+          "answer": "SBP <140 normotensive (minimal); 140–159 prehypertensive (low); 160–179 hypertensive (moderate); ≥180 severe (high). Sighthounds 10–20 mmHg higher in hospital."
+        },
+        {
+          "objective": "Measuring BP in practice",
+          "answer": "Invasive arterial line is the gold standard but impractical; use Doppler or oscillometric. Doppler: any artery (e.g. cranial tibial, clip the area), cuff width 30–40% of limb circumference (wide → low, narrow → high). Oscillometric: automated, gives SBP/DBP/MAP. Control 'white coat' effect: quiet area, acclimation, owner present, consistent operator, **5–7 consistent values** (decrescendo), record who, cuff size/site, position, readings, final mean, interpretation; be skeptical."
+        },
+        {
+          "objective": "Who to test and how to confirm",
+          "answer": "Test patients with conditions linked to secondary HTN or signs of TOD (eyes, intracranial neuro signs, LVH/gallop/murmur). **Elevated + signs of TOD: start therapy.** Asymptomatic: repeat. 160–179: 3 visits over 4–8 weeks; ≥180: 3 visits over 1–2 weeks."
+        },
+        {
+          "objective": "Treatment protocols",
+          "answer": "Goal: reduce TOD; SBP <160 minimum, <140 optimal; lower gradually over weeks (rarely an emergency); treat the underlying disease. **Cats:** amlodipine 0.625 mg/cat PO q24h if SBP <200 (1.25 mg/cat if >200), drop 28–55 mmHg, transdermal not established; or **telmisartan** (FDA-approved Semintra; ~24 mmHg drop vs ~11 placebo at day 28; also ↓ proteinuria, aldosterone, proliferation, inflammation). ACEi not first-line in cats (~10 mmHg). Hyperthyroid cats: atenolol + telmisartan or amlodipine until thyroid controlled. **Dogs:** most have proteinuria → ACEi or ARB first; add CCB or β-blocker; SBP >200 → RAASi + CCB. Recheck 7–10 d (1–3 d if TOD); increase or add if >160; reduce if <120 with hypotension; stable → recheck q4–6 mo. Persistent proteinuria after BP control → RAAS inhibitor; goals UPC <0.5 dogs, <0.4 cats."
+        }
+      ],
+      "keyTables": [],
+      "casesTitle": null,
+      "cases": [],
+      "pearls": [
+        {
+          "topic": "Etiology",
+          "pearl": "Veterinary HTN is mostly secondary; always look for the underlying disease.",
+          "trap": "Idiopathic is the human pattern."
+        },
+        {
+          "topic": "RAAS",
+          "pearl": "ACEi blocks AT-I → AT-II; non-ACE pathways escape → ACEi efficacy fades. ARBs block AT1 receptor (vasoconstriction, proliferation, inflammation, aldosterone) while AT2 effects (vasodilation) continue.",
+          "trap": "<50% of cats respond to enalapril."
+        },
+        {
+          "topic": "Beta blockers",
+          "pearl": "Reduce cardiac output; avoid non-selective (β2 in lungs).",
+          "trap": "Atenolol mainly for hyperthyroid cats."
+        },
+        {
+          "topic": "Amlodipine in dogs",
+          "pearl": "Questionable as monotherapy.",
+          "trap": "Pair with RAAS inhibitor."
+        },
+        {
+          "topic": "Diet",
+          "pearl": "Dogs and cats are not salt sensitive; Na restriction may activate RAAS. Choose diet for concurrent disease and palatability.",
+          "trap": "Low sodium is not a BP treatment."
+        },
+        {
+          "topic": "Weight/exercise",
+          "pearl": "Obesity gives a small predictable BP increase; exercise lowers BP.",
+          "trap": ""
+        },
+        {
+          "topic": "Clinical signs",
+          "pearl": "Mild HTN shows signs of the underlying disease (e.g. HAC: PU/PD, alopecia, pot belly, ↑ ALP/ALT/cholesterol, stress leukogram, isosthenuria).",
+          "trap": "Sudden blindness in an old cat = check BP."
+        }
+      ],
+      "knowForExam": [
+        "SBP categories: <140, 140–159, 160–179, ≥180 by risk of TOD.",
+        "Target organs: eyes, heart, brain, kidneys.",
+        "Symptomatic + high BP = treat now; asymptomatic = confirm over multiple visits.",
+        "Cats: amlodipine 0.625 mg (<200) or 1.25 mg (>200) per cat, or telmisartan. Dogs: RAASi first, CCB added.",
+        "Recheck 7–10 days (1–3 days with TOD); goal <160, ideal <140; reduce if <120 with hypotension.",
+        "Note: this 2024 lecture lists ACEi or ARB for dogs; the 2026 discussion prefers telmisartan first. Know both."
+      ],
+      "supplementBox": null,
+      "mcqs": [
+        {
+          "stem": "Most hypertension in dogs and cats is:",
+          "correct": "Secondary to another disease",
+          "distractors": [
+            "Caused by high-salt diets",
+            "Idiopathic (primary)",
+            "Genetic in all breeds"
+          ],
+          "rationale": ">80% of feline and most canine hypertension is secondary.",
+          "objectiveRef": 0
+        },
+        {
+          "stem": "In the 1996 dog study, the most common disease associated with hypertension was:",
+          "correct": "Renal disease",
+          "distractors": [
+            "Liver disease",
+            "Hyperadrenocorticism",
+            "Diabetes mellitus"
+          ],
+          "rationale": "Renal 41%, DM 20%, thyroid 18%, Cushing's 14%.",
+          "objectiveRef": 0
+        },
+        {
+          "stem": "Which drug can cause hypertension?",
+          "correct": "Phenylpropanolamine",
+          "distractors": [
+            "Telmisartan",
+            "Gabapentin",
+            "Amlodipine"
+          ],
+          "rationale": "Also erythropoietin and steroids.",
+          "objectiveRef": 0
+        },
+        {
+          "stem": "Which is NOT a classic target organ of hypertension?",
+          "correct": "Liver",
+          "distractors": [
+            "Brain",
+            "Eye",
+            "Kidney"
+          ],
+          "rationale": "Heart is the fourth target organ.",
+          "objectiveRef": 1
+        },
+        {
+          "stem": "A hypertensive cat suddenly goes blind. The most likely ocular lesion is:",
+          "correct": "Retinal detachment",
+          "distractors": [
+            "Corneal ulcer",
+            "Cataract",
+            "Glaucoma"
+          ],
+          "rationale": "Retinopathy/choroidopathy: edema, hemorrhage, tortuous vessels, detachment.",
+          "objectiveRef": 1
+        },
+        {
+          "stem": "Hypertensive encephalopathy occurs in about what percentage of hypertensive cats?",
+          "correct": "29–46%",
+          "distractors": [
+            "60–75%",
+            "1–5%",
+            "90%"
+          ],
+          "rationale": "Ataxia, depression, disorientation, seizures, coma.",
+          "objectiveRef": 1
+        },
+        {
+          "stem": "SBP of 172 mmHg is categorized as:",
+          "correct": "Hypertensive (moderate risk of TOD)",
+          "distractors": [
+            "Prehypertensive",
+            "Severely hypertensive",
+            "Normotensive"
+          ],
+          "rationale": "160–179 hypertensive; ≥180 severe.",
+          "objectiveRef": 2
+        },
+        {
+          "stem": "A Greyhound's in-hospital BP is likely to read:",
+          "correct": "10–20 mmHg higher than other breeds",
+          "distractors": [
+            "Identical to other breeds",
+            "Lower than other breeds",
+            "50 mmHg higher than other breeds"
+          ],
+          "rationale": "Sighthounds have higher baseline values.",
+          "objectiveRef": 2
+        },
+        {
+          "stem": "Doppler cuff width should be:",
+          "correct": "30–40% of limb circumference",
+          "distractors": [
+            "100%",
+            "50–60%",
+            "10–15%"
+          ],
+          "rationale": "Wide → falsely low; narrow → falsely high.",
+          "objectiveRef": 3
+        },
+        {
+          "stem": "An asymptomatic dog has SBP 185 mmHg. How should hypertension be confirmed?",
+          "correct": "Repeat measurements over 3 visits in 1–2 weeks",
+          "distractors": [
+            "No confirmation needed",
+            "Start treatment immediately with no repeat",
+            "Repeat over 3 visits in 6 months"
+          ],
+          "rationale": "160–179: 3 visits over 4–8 weeks; symptomatic: treat now.",
+          "objectiveRef": 4
+        },
+        {
+          "stem": "Starting dose of amlodipine for a cat with SBP 190 mmHg:",
+          "correct": "0.625 mg/cat PO q24h",
+          "distractors": [
+            "0.625 mg/kg transdermally",
+            "5 mg/kg PO q24h",
+            "1.25 mg/cat PO q24h"
+          ],
+          "rationale": "Use 1.25 mg/cat if SBP >200; transdermal efficacy not established.",
+          "objectiveRef": 5
+        },
+        {
+          "stem": "Why are ACE inhibitors not first-line antihypertensives in cats?",
+          "correct": "They lower SBP only about 10 mmHg",
+          "distractors": [
+            "They increase proteinuria",
+            "They cause gingival hyperplasia",
+            "They are illegal in cats"
+          ],
+          "rationale": "Also non-ACE pathways allow AT-II escape.",
+          "objectiveRef": 5
+        },
+        {
+          "stem": "A hyperthyroid hypertensive cat is best managed with:",
+          "correct": "Atenolol plus telmisartan or amlodipine until the thyroid is controlled",
+          "distractors": [
+            "No treatment until euthyroid",
+            "A non-selective beta blocker alone",
+            "Sodium restriction alone"
+          ],
+          "rationale": "Avoid non-selective beta blockers.",
+          "objectiveRef": 5
+        },
+        {
+          "stem": "After starting therapy in a patient without TOD, BP should first be rechecked in:",
+          "correct": "7–10 days",
+          "distractors": [
+            "1 year",
+            "6 months",
+            "1 hour"
+          ],
+          "rationale": "1–3 days if TOD present; stable patients q4–6 months.",
+          "objectiveRef": 5
+        },
+        {
+          "stem": "Regarding dietary sodium restriction for hypertension in dogs and cats:",
+          "correct": "It is not recommended routinely because they are not salt sensitive and it may activate RAAS",
+          "distractors": [
+            "It is the first-line treatment",
+            "It is required with amlodipine",
+            "It lowers SBP by 40 mmHg"
+          ],
+          "rationale": "Choose the diet for concurrent disease and palatability.",
+          "objectiveRef": 5
+        }
+      ],
+      "rapidReview": [
+        {
+          "topic": "BP categories",
+          "fact": "SBP <140 / 140–159 / 160–179 / ≥180 = minimal / low / moderate / high TOD risk. Target organs: eye, heart, brain, kidney."
+        },
+        {
+          "topic": "Etiology",
+          "fact": "Mostly secondary (renal 41%). Symptomatic → treat now; asymptomatic → confirm over 3 visits."
+        },
+        {
+          "topic": "Cat treatment",
+          "fact": "Cat amlodipine 0.625 mg (<200) / 1.25 mg (>200) per cat; telmisartan FDA-approved; ACEi not first-line in cats."
+        },
+        {
+          "topic": "Treatment goals",
+          "fact": "Goal <160 minimum, <140 ideal; recheck 7–10 d (1–3 d with TOD); salt restriction not recommended."
+        }
+      ],
+      "notes": [
+        {
+          "type": "discrepancy",
+          "text": "This 2024 lecture lists an ACEi or ARB first for dogs; the 2026 case discussion prefers telmisartan first. Know both."
+        }
+      ]
+    }
+  ]
+}
