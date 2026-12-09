@@ -30,18 +30,19 @@ export function keyToLetter(key: string): Letter | null {
 
 export function scoreQuiz(items: QuizItem[], answers: QuizAnswer[]) {
   const byKey = new Map(answers.map((a) => [a.key, a]));
-  const perLecture = new Map<string, { correct: number; total: number }>();
+  const perLecture = new Map<number, { name: string; correct: number; total: number }>();
   let correct = 0;
   for (const it of items) {
     const a = byKey.get(it.key);
-    const s = perLecture.get(it.lecture) ?? { correct: 0, total: 0 };
+    const s = perLecture.get(it.lectureIndex) ?? { name: it.lecture, correct: 0, total: 0 };
     s.total++;
     if (a?.correct) {
       s.correct++;
       correct++;
     }
-    perLecture.set(it.lecture, s);
+    perLecture.set(it.lectureIndex, s);
   }
   const missed = items.filter((it) => !byKey.get(it.key)?.correct);
-  return { correct, total: items.length, perLecture: [...perLecture.entries()], missed };
+  const lectures = [...perLecture.entries()].sort((a, b) => a[0] - b[0]).map(([, s]) => s);
+  return { correct, total: items.length, perLecture: lectures, missed };
 }

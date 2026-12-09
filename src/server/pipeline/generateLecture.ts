@@ -8,9 +8,19 @@ import type { JobFile } from '../jobs/types';
 import { chunkPrompt, lecturePrompt, mergePrompt, systemPrompt, verifyPrompt } from '../prompts';
 import { callLlm, type UsageSink } from './llmCall';
 import { applyPatches } from './patch';
+import { SpendCapError } from '../guard/spend';
 
 /** Pages per chunk when a deck exceeds the provider's per-request page limit. */
 export const CHUNK_PAGES = 50;
+/** Max PDF bytes per request (base64 adds ~37%; Anthropic's request limit is ~32 MB). */
+export const MAX_PDF_BYTES_PER_CALL = 22 * 1024 * 1024;
+
+/** How many chunks a native-PDF deck needs, by page count and by size. */
+export function nativeChunkCount(pages: number, bytes: number, maxPages: number): number {
+  const byPages = pages > maxPages ? Math.ceil(pages / CHUNK_PAGES) : 1;
+  const bySize = Math.ceil(bytes / MAX_PDF_BYTES_PER_CALL);
+  return Math.min(pages, Math.max(byPages, bySize));
+}
 
 /** One slice of source material: the doc parts sent to the model (cache-friendly prefix). */
 type Source = { parts: LlmPart[]; cacheKey: string; range: [number, number] };
@@ -22,18 +32,17 @@ async function buildSources(
 ): Promise<{ sources: Source[]; extraNotes: NoteDraft[] }> {
   const mode = pdfInputMode(adapter);
   const total = file.pages;
-  const ranges: Array<[number, number]> =
-    total > adapter.capabilities.maxPdfPagesPerCall ? chunkRanges(total, CHUNK_PAGES) : [[1, total]];
   const extraNotes: NoteDraft[] = [];
 
   if (mode === 'native') {
-    if (ranges.length === 1) {
+    const n = nativeChunkCount(total, file.bytes.length, adapter.capabilities.maxPdfPagesPerCall);
+    if (n === 1) {
       return {
-        sources: [{ parts: [{ type: 'pdf', data: file.bytes, name: file.name }], cacheKey: `${cacheKeyBase}:0`, range: ranges[0] }],
+        sources: [{ parts: [{ type: 'pdf', data: file.bytes, name: file.name }], cacheKey: `${cacheKeyBase}:0`, range: [1, total] }],
         extraNotes,
       };
     }
-    const chunks = await splitPdf(file.bytes, Math.ceil(total / ranges.length));
+    const chunks = await splitPdf(file.bytes, Math.ceil(total / n));
     return {
       sources: chunks.map((c, i) => ({
         parts: [{ type: 'pdf' as const, data: c.data, name: `${file.name} (pages ${c.firstPage}-${c.lastPage})` }],
@@ -44,6 +53,8 @@ async function buildSources(
     };
   }
 
+  const ranges: Array<[number, number]> =
+    total > adapter.capabilities.maxPdfPagesPerCall ? chunkRanges(total, CHUNK_PAGES) : [[1, total]];
   const sources: Source[] = [];
   const unreadable: number[] = [];
   for (const [i, range] of ranges.entries()) {
@@ -100,9 +111,9 @@ export async function runLecture(opts: {
   const system = systemPrompt(cfg);
   const maxOutputTokens = DEPTH_PRESETS[cfg.depth].maxOutputTokens;
   const meta = { lectureIndex: opts.lectureIndex, lectureCount: opts.lectureCount };
+  hooks.onStage('generating');
   const { sources, extraNotes } = await buildSources(adapter, file, opts.cacheKeyBase);
 
-  hooks.onStage('generating');
   let draft: LectureDraft;
   if (sources.length === 1) {
     draft = await callLlm(
@@ -121,11 +132,15 @@ export async function runLecture(opts: {
     );
   } else {
     const perPart = Math.max(3, Math.ceil((cfg.mcqsPerLecture * 1.3) / sources.length));
-    const parts: LectureDraft[] = [];
-    for (const [i, src] of sources.entries()) {
-      hooks.checkpoint();
-      parts.push(
-        await callLlm(
+    // Chunks are independent: run up to 2 at a time.
+    const parts: LectureDraft[] = new Array(sources.length);
+    let nextChunk = 0;
+    const worker = async () => {
+      while (nextChunk < sources.length) {
+        const i = nextChunk++;
+        const src = sources[i];
+        hooks.checkpoint();
+        parts[i] = await callLlm(
           adapter,
           {
             task: 'lectureChunk',
@@ -155,9 +170,10 @@ export async function runLecture(opts: {
             cacheKey: src.cacheKey,
           },
           hooks.onUsage,
-        ),
-      );
-    }
+        );
+      }
+    };
+    await Promise.all([worker(), worker()]);
     hooks.checkpoint();
     draft = await callLlm(
       adapter,
@@ -187,7 +203,16 @@ export async function runLecture(opts: {
   draft = { ...draft, notes: [...draft.notes, ...extraNotes] };
 
   if (cfg.verifyPass) {
-    hooks.checkpoint();
+    try {
+      hooks.checkpoint();
+    } catch (err) {
+      // Budget ran out after generating: keep the (paid-for) section unverified.
+      if (!(err instanceof SpendCapError)) throw err;
+      return {
+        ...draft,
+        notes: [...draft.notes, { type: 'unreadable', text: 'The verify pass was skipped (daily budget reached); double-check numbers against the slides.' }],
+      };
+    }
     hooks.onStage('verifying');
     // One verify call per source slice; each reuses that slice's cached prefix.
     for (const src of sources) {

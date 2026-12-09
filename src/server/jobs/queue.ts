@@ -2,7 +2,7 @@ import PQueue from 'p-queue';
 import { env } from '../env';
 import { runJob } from '../pipeline/runJob';
 import { finishJob } from './store';
-import type { Job } from './types';
+import { isTerminal, type Job } from './types';
 
 type QueueState = { queue?: PQueue; waiting: string[]; running: Set<string>; accepting: boolean };
 const g = globalThis as unknown as { __studysweetQueue?: QueueState };
@@ -29,16 +29,21 @@ export function queuePosition(id: string): number | null {
 
 export function enqueue(job: Job) {
   state.waiting.push(job.id);
-  void queue().add(async () => {
-    state.waiting = state.waiting.filter((x) => x !== job.id);
-    if (job.abort.signal.aborted) return; // canceled while waiting
-    state.running.add(job.id);
-    try {
-      await runJob(job);
-    } finally {
-      state.running.delete(job.id);
-    }
-  });
+  queue()
+    .add(async () => {
+      state.waiting = state.waiting.filter((x) => x !== job.id);
+      if (job.abort.signal.aborted) return; // canceled while waiting
+      state.running.add(job.id);
+      try {
+        await runJob(job);
+      } finally {
+        state.running.delete(job.id);
+      }
+    })
+    .catch((err) => {
+      console.error(`[queue] job ${job.id} crashed`, err);
+      if (!isTerminal(job.status)) finishJob(job, 'error', 'Generation failed unexpectedly. Try again.');
+    });
 }
 
 /** Cancel a queued or running job. */

@@ -13,7 +13,7 @@ export function ScoreSummary({
 }: {
   correct: number;
   total: number;
-  perLecture: Array<[string, { correct: number; total: number }]>;
+  perLecture: Array<{ name: string; correct: number; total: number }>;
   missed: QuizItem[];
   onRetryMissed: () => void;
   onRestart: () => void;
@@ -26,9 +26,9 @@ export function ScoreSummary({
       </h2>
       {perLecture.length > 1 ? (
         <ul className="mt-3 grid gap-1 text-sm sm:grid-cols-2">
-          {perLecture.map(([name, s]) => (
-            <li key={name} className="flex justify-between rounded bg-gray-50 px-2 py-1">
-              <span>{name}</span>
+          {perLecture.map((s, i) => (
+            <li key={i} className="flex justify-between rounded bg-gray-50 px-2 py-1">
+              <span>{s.name}</span>
               <span className="font-semibold">
                 {s.correct}/{s.total}
               </span>

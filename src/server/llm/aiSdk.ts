@@ -1,6 +1,19 @@
-import { NoObjectGeneratedError, Output, streamText, type LanguageModel, type ModelMessage } from 'ai';
+import { NoObjectGeneratedError, Output, streamText, type LanguageModel, type LanguageModelUsage, type ModelMessage } from 'ai';
 import type { GenerateArgs, GenerateResult, LlmAdapter, LlmPart } from './adapter';
-import { LlmError, SchemaMismatchError } from './adapter';
+import { LlmError, SchemaMismatchError, type LlmUsage } from './adapter';
+
+/** Abort calls whose stream stalls or runs far too long, so a job can't hang. */
+const TIMEOUTS = { firstChunkMs: 180_000, chunkMs: 120_000, totalMs: 25 * 60_000 };
+
+function toUsage(u: Partial<LanguageModelUsage> | undefined, model: string): LlmUsage {
+  return {
+    inputTokens: u?.inputTokens ?? 0,
+    outputTokens: u?.outputTokens ?? 0,
+    cachedInputTokens: u?.inputTokenDetails?.cacheReadTokens ?? undefined,
+    cacheWriteTokens: u?.inputTokenDetails?.cacheWriteTokens ?? undefined,
+    model,
+  };
+}
 
 type ProviderOptions = NonNullable<Parameters<typeof streamText>[0]['providerOptions']>;
 
@@ -63,6 +76,7 @@ export function createAiSdkAdapter(opts: AiSdkAdapterOptions): LlmAdapter {
         output: Output.object({ schema: args.schema }),
         maxOutputTokens: args.maxOutputTokens,
         abortSignal: args.signal,
+        timeout: TIMEOUTS,
         maxRetries: 2,
         providerOptions: opts.providerOptions,
         onError: ({ error }) => {
@@ -70,27 +84,26 @@ export function createAiSdkAdapter(opts: AiSdkAdapterOptions): LlmAdapter {
         },
       });
       try {
-        const [output, usage, finishReason] = await Promise.all([result.output, result.usage, result.finishReason]);
-        if (finishReason === 'length') {
-          throw new LlmError('The model ran out of output tokens before finishing this section.', true);
+        const [output, usage] = await Promise.all([result.output, result.usage]);
+        const u = toUsage(usage, modelId);
+        if (args.cacheKey && opts.cachePartOptions) {
+          console.info(`[llm] ${args.task} cache read=${u.cachedInputTokens ?? 0} write=${u.cacheWriteTokens ?? 0} input=${u.inputTokens}`);
         }
-        return {
-          output: output as T,
-          model: modelId,
-          usage: {
-            inputTokens: usage.inputTokens ?? 0,
-            outputTokens: usage.outputTokens ?? 0,
-            cachedInputTokens: usage.inputTokenDetails?.cacheReadTokens ?? undefined,
-          },
-        };
+        return { output: output as T, model: modelId, usage: u };
       } catch (err) {
         if (args.signal.aborted) throw err;
         if (NoObjectGeneratedError.isInstance(err)) {
+          const u = toUsage(err.usage, modelId);
+          if (err.finishReason === 'length') {
+            // Truncated JSON: a repair pass would have to re-emit everything and hit the same limit.
+            throw new LlmError(
+              'This lecture produced more content than fits in one response. Try the "quick" depth or fewer MCQs per lecture.',
+              false,
+              u,
+            );
+          }
           // Surface the raw text so the caller can attempt a repair pass.
-          throw new SchemaMismatchError(err.text ?? '', err.cause ?? err, {
-            inputTokens: err.usage?.inputTokens ?? 0,
-            outputTokens: err.usage?.outputTokens ?? 0,
-          });
+          throw new SchemaMismatchError(err.text ?? '', err.cause ?? err, u);
         }
         throw streamError ?? err;
       }

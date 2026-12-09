@@ -2,6 +2,7 @@ import { GuideBundleSchema, GuideSchema, type GuideBundle } from './guide-schema
 
 const KEY = 'studysweet:saved-guide';
 let memory: GuideBundle | null = null;
+let loaded = false;
 
 /** Parse a saved .json (bundle or a single guide). Throws a readable error. */
 export function parseSavedGuide(text: string): GuideBundle {
@@ -28,7 +29,8 @@ export function setSavedGuide(b: GuideBundle) {
 }
 
 export function getSavedGuide(): GuideBundle | null {
-  if (memory) return memory;
+  if (memory || loaded) return memory;
+  loaded = true; // parse sessionStorage at most once (also caches failures)
   try {
     const raw = sessionStorage.getItem(KEY);
     if (raw) memory = GuideBundleSchema.parse(JSON.parse(raw));

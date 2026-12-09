@@ -1,7 +1,10 @@
 import { renderConfigFromSearchParams } from '@/lib/config';
-import { apiError } from '@/server/http/errors';
+import { env } from '@/server/env';
+import { clientIp } from '@/server/guard/clientIp';
+import { rateCheck, rateHit } from '@/server/guard/rateLimit';
+import { apiError, minutesText } from '@/server/http/errors';
 import { getJob } from '@/server/jobs/store';
-import { pdfFilename, renderCacheKey, renderPdf } from '@/server/render/pdf';
+import { pdfFilename, RenderBusyError, renderCacheKey, renderPdf } from '@/server/render/pdf';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 120;
@@ -20,9 +23,14 @@ export async function GET(req: Request, ctx: RouteContext<'/api/jobs/[id]/pdf'>)
 
   let pdf = job.pdfCache.get(key);
   if (!pdf) {
+    const ip = await clientIp();
+    const rate = rateCheck(`pdf:${ip}`, env().PDF_RENDERS_PER_IP_PER_HOUR);
+    if (!rate.allowed) return apiError(429, 'rate_limited', `Too many PDF downloads. Try again in ${minutesText(rate.retryAfterMs)}.`);
+    rateHit(`pdf:${ip}`);
     try {
       pdf = await renderPdf(id, guideIndex, render);
     } catch (err) {
+      if (err instanceof RenderBusyError) return apiError(503, 'busy', err.message);
       console.error(`[pdf] render failed for ${id}`, err);
       return apiError(500, 'render_failed', 'The PDF could not be rendered. Try again in a moment.');
     }

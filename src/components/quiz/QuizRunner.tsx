@@ -31,7 +31,11 @@ export function QuizRunner({ guide }: { guide: Guide }) {
 
   const pick = (letter: Letter) => {
     if (!current || picked) return;
-    setAnswers((prev) => [...prev, { key: current.key, picked: letter, correct: letter === current.mcq.answer }]);
+    setAnswers((prev) =>
+      prev.some((a) => a.key === current.key)
+        ? prev
+        : [...prev, { key: current.key, picked: letter, correct: letter === current.mcq.answer }],
+    );
   };
   const next = () => {
     if (pos + 1 >= items.length) setPhase('done');

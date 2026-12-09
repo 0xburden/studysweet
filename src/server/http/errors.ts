@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 export type ErrorCode =
   | 'invalid'
+  | 'forbidden'
   | 'too_large'
   | 'not_pdf'
   | 'encrypted'

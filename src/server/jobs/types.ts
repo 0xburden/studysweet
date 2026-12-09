@@ -20,6 +20,8 @@ export type JobFile = { name: string; bytes: Uint8Array; pages: number; inspecti
 export type Job = {
   id: string;
   ip: string;
+  /** sha256 of the creating browser's owner cookie. */
+  ownerHash: string;
   createdAt: number;
   startedAt?: number;
   finishedAt?: number;

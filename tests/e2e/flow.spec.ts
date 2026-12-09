@@ -135,6 +135,29 @@ test.describe('guards and errors', () => {
     await waitForJob(request, (await first.json()).jobId);
   });
 
+  test('simultaneous uploads from one IP: only one is accepted', async ({ request }) => {
+    const ip = freshIp();
+    const pdf = await lecturePdf('L', 40);
+    const [a, b] = await Promise.all([
+      createJobViaApi(request, ip, [{ name: 'a.pdf', buffer: pdf }]),
+      createJobViaApi(request, ip, [{ name: 'b.pdf', buffer: pdf }]),
+    ]);
+    expect([a.status(), b.status()].sort()).toEqual([202, 429]);
+    const ok = a.status() === 202 ? a : b;
+    await waitForJob(request, (await ok.json()).jobId);
+  });
+
+  test('only the creating browser can cancel a job', async ({ request, playwright, baseURL }) => {
+    const ip = freshIp();
+    const res = await createJobViaApi(request, ip, [{ name: 'a.pdf', buffer: await lecturePdf('A') }, { name: 'b.pdf', buffer: await lecturePdf('B') }]);
+    const { jobId } = await res.json();
+    const stranger = await playwright.request.newContext({ baseURL });
+    expect((await stranger.delete(`/api/jobs/${jobId}`)).status()).toBe(403);
+    expect((await stranger.get(`/api/jobs/${jobId}`)).status()).toBe(200);
+    await stranger.dispose();
+    await waitForJob(request, jobId);
+  });
+
   test('expired job shows a friendly page', async ({ page }) => {
     await page.goto('/jobs/doesnotexist1');
     await expect(page.getByTestId('job-missing')).toContainText('expired or the server restarted');

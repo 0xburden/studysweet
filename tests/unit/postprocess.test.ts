@@ -105,3 +105,41 @@ describe('applyPatches', () => {
     expect(d.objectives[0].answer).not.toBe('fixed'); // original untouched
   });
 });
+
+describe('review fixes', () => {
+  it('keeps cells aligned when an empty header column is dropped', () => {
+    const t = fixTable(
+      { title: 't', columns: ['A', 'B', '', 'D'], rows: [['a', 'b', 'junk', 'd']], caption: null },
+      [],
+      'x',
+    );
+    expect(t?.columns).toEqual(['A', 'B', 'D']);
+    expect(t?.rows).toEqual([['a', 'b', 'd']]);
+  });
+  it('remaps objectiveRefs when empty objectives are dropped', () => {
+    const d = draft({
+      objectives: [
+        { objective: 'one', answer: 'a' },
+        { objective: '', answer: '' },
+        { objective: 'three', answer: 'c' },
+      ],
+    });
+    d.mcqs = d.mcqs.map((m, i) => ({ ...m, objectiveRef: i === 0 ? 2 : i === 1 ? 1 : 0 }));
+    const lec = postprocessLecture(d, { cfg: { ...cfg, mcqsPerLecture: 15 }, seedKey: 'k', sourceName: null });
+    expect(lec.objectives.map((o) => o.objective)).toEqual(['one', 'three']);
+    const byStem = new Map(lec.mcqs.map((m) => [m.stem, m.objectiveRef]));
+    expect(byStem.get(d.mcqs[0].stem)).toBe(1); // old 2 → new 1
+    expect(byStem.get(d.mcqs[1].stem)).toBeNull(); // pointed at the dropped one
+  });
+  it('a single invalid patch does not discard the valid ones', () => {
+    const { draft: out, applied, skipped } = applyPatches(draft(), [
+      { path: '/objectivesKind', problem: 'p', fix: 'bogus' },
+      { path: '/objectives/0/answer', problem: 'p', fix: 'kept' },
+      { path: '/notes/0/type', problem: 'p', fix: 'nope' },
+    ]);
+    expect(applied).toBe(1);
+    expect(skipped).toHaveLength(2);
+    expect(out.objectives[0].answer).toBe('kept');
+    expect(out.objectivesKind).toBe('objectives');
+  });
+});

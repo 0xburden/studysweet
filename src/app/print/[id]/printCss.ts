@@ -4,12 +4,12 @@ import type { ThemeTokens } from '@/lib/themes';
 
 /** Quote a string for CSS `content:`; escapes quotes, backslashes, newlines, and `<` (no </style> breakout). */
 export function cssString(s: string): string {
+  // Escape backslash first, then quotes, every control character (CSS treats
+  // \f, \r, \n as newlines that end a string), and < > (no </style> breakout).
   return `"${s
     .replace(/\\/g, '\\\\')
     .replace(/"/g, '\\"')
-    .replace(/[\r\n]+/g, ' ')
-    .replace(/</g, '\\3C ')
-    .replace(/>/g, '\\3E ')}"`;
+    .replace(/[\u0000-\u001f\u007f<>]/g, (c) => `\\${c.charCodeAt(0).toString(16)} `)}"`;
 }
 
 export function footerText(guide: Guide): string {

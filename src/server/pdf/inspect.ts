@@ -35,7 +35,7 @@ export function isHealthyText(text: string): boolean {
   return (bad + pua) / t.length < 0.2;
 }
 
-export async function inspectPdf(name: string, bytes: Uint8Array): Promise<PdfInspection> {
+export async function inspectPdf(name: string, bytes: Uint8Array, maxPages = Infinity): Promise<PdfInspection> {
   if (!hasPdfMagic(bytes)) {
     throw new PdfInputError('not_pdf', `"${name}" is not a PDF file.`);
   }
@@ -51,6 +51,13 @@ export async function inspectPdf(name: string, bytes: Uint8Array): Promise<PdfIn
     throw new PdfInputError('unreadable', `"${name}" could not be opened as a PDF. It may be damaged.`);
   }
   try {
+    // Check the page count before extracting text from every page.
+    if (pdf.numPages > maxPages) {
+      throw new PdfInputError(
+        'too_many_pages',
+        `"${name}" has ${pdf.numPages} pages; the limit is ${maxPages} pages per file. Split it and upload the parts.`,
+      );
+    }
     const { totalPages, text } = await extractText(pdf, { mergePages: false });
     const pageText = text as string[];
     return {

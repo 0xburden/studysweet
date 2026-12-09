@@ -28,6 +28,15 @@ export function rateHit(key: string, now = Date.now()) {
   state.hits.set(key, list);
 }
 
+/** Drop entries older than the longest window (called by the job sweeper). */
+export function sweepRateLimits(now = Date.now(), windowMs = HOUR) {
+  for (const [key, list] of state.hits) {
+    const fresh = list.filter((t) => now - t < windowMs);
+    if (fresh.length) state.hits.set(key, fresh);
+    else state.hits.delete(key);
+  }
+}
+
 export function resetRateLimits() {
   state.hits.clear();
 }

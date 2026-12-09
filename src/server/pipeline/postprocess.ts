@@ -31,21 +31,24 @@ export function mapStrings<T>(value: T, fn: (s: string) => string): T {
 export type FixLog = string[];
 
 export function fixTable(t: Table, log: FixLog, where: string): Table | null {
-  const columns = t.columns.filter((c, i) => c.trim() !== '' || i < 2);
-  if (columns.length < 2 || t.rows.length === 0) {
+  // Keep column indices (not just labels) so cells stay aligned when an
+  // empty header column is dropped.
+  let keep = t.columns.map((_, i) => i).filter((i) => t.columns[i].trim() !== '' || i < 2);
+  if (keep.length < 2 || t.rows.length === 0) {
     log.push(`${where}: dropped table "${t.title}" (needs ≥2 columns and ≥1 row)`);
     return null;
   }
-  const cols = columns.slice(0, 6);
-  if (cols.length < columns.length) log.push(`${where}: truncated "${t.title}" to 6 columns`);
+  if (keep.length > 6) {
+    log.push(`${where}: truncated "${t.title}" to 6 columns`);
+    keep = keep.slice(0, 6);
+  }
   const rows = t.rows
     .filter((r) => r.some((c) => c.trim() !== ''))
     .map((r) => {
-      if (r.length === cols.length) return r;
-      log.push(`${where}: fixed row length in "${t.title}" (${r.length} → ${cols.length})`);
-      return r.length > cols.length ? r.slice(0, cols.length) : [...r, ...Array(cols.length - r.length).fill('')];
+      if (r.length !== t.columns.length) log.push(`${where}: fixed row length in "${t.title}" (${r.length} → ${t.columns.length})`);
+      return keep.map((i) => r[i] ?? '');
     });
-  return { ...t, columns: cols, rows };
+  return { ...t, columns: keep.map((i) => t.columns[i]), rows };
 }
 
 const norm = (s: string) => s.replace(/\s+/g, ' ').trim().toLowerCase();
@@ -86,7 +89,13 @@ export function postprocessLecture(
   const where = d.shortTitle || d.title;
   const notes: Note[] = [...d.notes];
 
-  const objectives = d.objectives.filter((o) => o.objective.trim() || o.answer.trim());
+  // Drop empty objectives, remembering old → new indices for MCQ objectiveRefs.
+  const refMap = new Map<number, number>();
+  const objectives = d.objectives.filter((o, i) => {
+    const keep = !!(o.objective.trim() || o.answer.trim());
+    if (keep) refMap.set(i, refMap.size);
+    return keep;
+  });
   if (objectives.length === 0) {
     objectives.push({ objective: 'Core topics', answer: 'No objectives could be extracted from this lecture.' });
     notes.push({ type: 'unreadable', text: 'No learning objectives or core topics could be extracted from this lecture.' });
@@ -110,8 +119,7 @@ export function postprocessLecture(
   const target = cfg.mcqsPerLecture;
   const kept = valid.slice(0, target).map((q) => ({
     ...q,
-    objectiveRef:
-      q.objectiveRef !== null && q.objectiveRef >= 0 && q.objectiveRef < objectives.length ? q.objectiveRef : null,
+    objectiveRef: q.objectiveRef !== null ? (refMap.get(q.objectiveRef) ?? null) : null,
   }));
   if (kept.length < target) {
     log.push(`${where}: ${kept.length}/${target} MCQs after lint (${dropped} dropped)`);

@@ -33,6 +33,7 @@ export type Limits = {
   maxTotalMb: number;
   maxPagesPerFile: number;
   activeJobId: string | null;
+  otherJobInProgress: boolean;
   provider: string;
 };
 

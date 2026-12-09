@@ -5,7 +5,7 @@ import { clientIp } from '@/server/guard/clientIp';
 import { rateCheck, rateHit } from '@/server/guard/rateLimit';
 import { apiError, minutesText } from '@/server/http/errors';
 import { dropRenderDoc, putRenderDoc } from '@/server/render/docs';
-import { pdfFilename, renderPdf } from '@/server/render/pdf';
+import { pdfFilename, RenderBusyError, renderPdf } from '@/server/render/pdf';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 120;
@@ -27,8 +27,10 @@ export async function POST(req: Request) {
   if (!rate.allowed) {
     return apiError(429, 'rate_limited', `Too many PDF renders. Try again in ${minutesText(rate.retryAfterMs)}.`);
   }
-  const text = await req.text();
-  if (text.length > MAX_BODY_BYTES) return apiError(413, 'too_large', 'That guide file is too large.');
+  const tooLarge = () => apiError(413, 'too_large', 'That guide file is too large.');
+  if (Number(req.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) return tooLarge();
+  const text = await readCapped(req, MAX_BODY_BYTES);
+  if (text === null) return tooLarge();
   let json: unknown;
   try {
     json = JSON.parse(text);
@@ -53,9 +55,29 @@ export async function POST(req: Request) {
       },
     });
   } catch (err) {
+    if (err instanceof RenderBusyError) return apiError(503, 'busy', err.message);
     console.error('[render] failed', err);
     return apiError(500, 'render_failed', 'The PDF could not be rendered. Try again in a moment.');
   } finally {
     dropRenderDoc(docId);
   }
+}
+
+/** Read a request body as text, giving up (null) once it exceeds `max` bytes. */
+async function readCapped(req: Request, max: number): Promise<string | null> {
+  if (!req.body) return '';
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks).toString('utf8');
 }

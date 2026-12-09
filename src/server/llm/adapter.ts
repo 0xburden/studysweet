@@ -7,7 +7,16 @@ export type LlmPart =
 
 export type LlmTask = 'lecture' | 'lectureChunk' | 'merge' | 'verify' | 'combine' | 'repair';
 
-export type LlmUsage = { inputTokens: number; outputTokens: number; cachedInputTokens?: number };
+export type LlmUsage = {
+  inputTokens: number;
+  outputTokens: number;
+  /** Input tokens read from the provider's prompt cache (subset of inputTokens). */
+  cachedInputTokens?: number;
+  /** Input tokens written to the prompt cache (subset of inputTokens; billed at a premium). */
+  cacheWriteTokens?: number;
+  /** Model that produced this usage (for per-model pricing). */
+  model?: string;
+};
 
 export type GenerateArgs<T> = {
   /** Which pipeline step this is (used by the mock adapter and logging). */
@@ -38,6 +47,8 @@ export class LlmError extends Error {
   constructor(
     message: string,
     readonly retryable = false,
+    /** Tokens consumed by the failed call, if known (still billed). */
+    readonly usage?: LlmUsage,
   ) {
     super(message);
     this.name = 'LlmError';
@@ -49,7 +60,7 @@ export class SchemaMismatchError extends Error {
   constructor(
     readonly rawText: string,
     readonly reason: unknown,
-    readonly usage: { inputTokens: number; outputTokens: number },
+    readonly usage: LlmUsage,
   ) {
     super('Model output did not match the expected schema.');
     this.name = 'SchemaMismatchError';

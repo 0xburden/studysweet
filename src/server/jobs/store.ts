@@ -1,5 +1,7 @@
 import { customAlphabet } from 'nanoid';
 import { env } from '../env';
+import { sweepRateLimits } from '../guard/rateLimit';
+import { releaseSpend } from '../guard/spend';
 import { isTerminal, type Job, type JobView } from './types';
 
 // nanoid(12) over an unambiguous alphabet: unguessable, URL-safe.
@@ -32,7 +34,10 @@ export function sweep(now = Date.now()): number {
 
 function ensureSweeper() {
   if (state.sweeper) return;
-  state.sweeper = setInterval(() => sweep(), SWEEP_MS);
+  state.sweeper = setInterval(() => {
+    sweep();
+    sweepRateLimits();
+  }, SWEEP_MS);
   state.sweeper.unref?.();
 }
 
@@ -74,6 +79,7 @@ export function finishJob(job: Job, status: 'done' | 'error' | 'canceled', error
   job.finishedAt = Date.now();
   if (error) job.error = error;
   job.files = []; // free uploaded bytes
+  releaseSpend(job.id);
 }
 
 export function toView(job: Job, queuePosition: number | null): JobView {

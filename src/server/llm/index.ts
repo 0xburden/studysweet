@@ -13,7 +13,7 @@ export function getAdapter(): LlmAdapter {
   let adapter: LlmAdapter;
   switch (e.LLM_PROVIDER) {
     case 'anthropic':
-      adapter = createAnthropicAdapter({ apiKey: e.ANTHROPIC_API_KEY!, model: e.LLM_MODEL });
+      adapter = createAnthropicAdapter({ apiKey: e.ANTHROPIC_API_KEY!, model: e.LLM_MODEL, promptCache: e.ANTHROPIC_PROMPT_CACHE });
       break;
     case 'openai':
       adapter = createOpenAiAdapter({

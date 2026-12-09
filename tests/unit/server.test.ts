@@ -6,7 +6,7 @@ import { clientIpFrom } from '@/server/guard/clientIp';
 import { rateCheck, rateHit, resetRateLimits } from '@/server/guard/rateLimit';
 import { hasPdfMagic, inspectPdf, isHealthyText, PdfInputError } from '@/server/pdf/inspect';
 import { chunkRanges, splitPdf } from '@/server/pdf/split';
-import { compactPages } from '@/server/pipeline/generateLecture';
+import { compactPages, nativeChunkCount } from '@/server/pipeline/generateLecture';
 import { creditFromLecturer } from '@/server/pipeline/assemble';
 import { pdfFilename } from '@/server/render/pdf';
 import { mintPrintToken, verifyPrintToken } from '@/server/render/token';
@@ -58,7 +58,10 @@ describe('rate limit', () => {
   });
   it('reads the client IP from X-Forwarded-For only when trusted', () => {
     const h = new Headers({ 'x-forwarded-for': '1.2.3.4, 10.0.0.1' });
-    expect(clientIpFrom(h, true)).toBe('1.2.3.4');
+    // Read from the right: Traefik (1 hop) appended 10.0.0.1, the address it saw.
+    expect(clientIpFrom(h, true, 1)).toBe('10.0.0.1');
+    expect(clientIpFrom(h, true, 2)).toBe('1.2.3.4');
+    expect(clientIpFrom(new Headers({ 'x-forwarded-for': '5.6.7.8' }), true, 1)).toBe('5.6.7.8');
     expect(clientIpFrom(h, false)).toBe('local');
   });
 });
@@ -111,6 +114,16 @@ describe('pdf helpers', () => {
     expect(isHealthyText('Chronic kidney disease staging uses creatinine and SDMA values.')).toBe(true);
   });
   it('compacts page lists', () => expect(compactPages([5, 1, 2, 3, 9])).toBe('1–3, 5, 9'));
+  it('chunks native PDFs by page count and by size', () => {
+    const MB = 1024 * 1024;
+    expect(nativeChunkCount(40, 5 * MB, 100)).toBe(1);
+    expect(nativeChunkCount(103, 5 * MB, 100)).toBe(3);
+    expect(nativeChunkCount(80, 40 * MB, 100)).toBe(2);
+    expect(nativeChunkCount(2, 200 * MB, 100)).toBe(2);
+  });
+  it('rejects decks over the page limit before extracting text', async () => {
+    await expect(inspectPdf('big.pdf', await makePdf(5), 3)).rejects.toMatchObject({ code: 'too_many_pages' });
+  });
 });
 
 describe('misc', () => {
@@ -118,10 +131,13 @@ describe('misc', () => {
     expect(pdfFilename('CKD, Proteinuria: "HTN"/<x>')).toBe('CKD Proteinuria HTN x Study Guide.pdf');
     expect(pdfFilename('Hepatotoxins Study Guide')).toBe('Hepatotoxins Study Guide.pdf');
   });
-  it('escapes CSS strings (no style breakout)', () => {
+  it('escapes CSS strings (no style breakout, no string termination)', () => {
     const s = cssString('a "b" \\ </style><script>');
     expect(s).not.toContain('</style>');
     expect(s.startsWith('"') && s.endsWith('"')).toBe(true);
+    const ff = cssString('x\f;}} html{background:url(http://10.0.0.5/)}\n\r');
+    expect(ff).not.toMatch(/[\u0000-\u001f]/);
+    expect(ff.slice(1, -1)).not.toMatch(/(^|[^\\])"/);
   });
   it('derives a footer credit from the lecturer', () => {
     expect(creditFromLecturer('Laura Rayhel, DVM, MS, DACVIM (SAIM)')).toBe('Dr. Rayhel');
@@ -144,5 +160,36 @@ describe('text fallback', () => {
     expect(withImages.unreadablePages).toEqual([]);
     const textOnly = await buildTextParts({ name: 't.pdf', bytes, inspection, images: false });
     expect(textOnly.unreadablePages).toEqual([2]);
+  });
+});
+
+describe('spend', () => {
+  beforeEach(() => {
+    vi.stubEnv('LLM_PROVIDER', 'mock');
+    vi.stubEnv('PRICE_INPUT_PER_MTOK', '3');
+    vi.stubEnv('PRICE_OUTPUT_PER_MTOK', '15');
+    vi.stubEnv('DAILY_SPEND_CAP_USD', '10');
+    resetEnvCache();
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    resetEnvCache();
+  });
+  it('prices cache reads and writes separately', async () => {
+    const { costOf } = await import('@/server/guard/spend');
+    expect(costOf({ inputTokens: 1_000_000, outputTokens: 0 })).toBeCloseTo(3);
+    expect(costOf({ inputTokens: 1_000_000, outputTokens: 0, cacheWriteTokens: 1_000_000 })).toBeCloseTo(3.75);
+    expect(costOf({ inputTokens: 1_000_000, outputTokens: 0, cachedInputTokens: 1_000_000 })).toBeCloseTo(0.3);
+    expect(costOf({ inputTokens: 0, outputTokens: 1_000_000 })).toBeCloseTo(15);
+  });
+  it('reservations reduce the remaining budget until released', async () => {
+    const { reserveSpend, releaseSpend, spendRemaining, recordSpend } = await import('@/server/guard/spend');
+    const before = spendRemaining();
+    reserveSpend('j1', 4);
+    expect(spendRemaining()).toBeCloseTo(before - 4);
+    recordSpend(1, 'j1'); // spending draws down the reservation, no double count
+    expect(spendRemaining()).toBeCloseTo(before - 4);
+    releaseSpend('j1');
+    expect(spendRemaining()).toBeCloseTo(before - 1);
   });
 });

@@ -1,9 +1,10 @@
 import PQueue from 'p-queue';
+import { RetryError } from 'ai';
 import { CombineDraftSchema, type CombineDraft, type Guide, type LectureSection } from '@/lib/guide-schema';
 import { env } from '../env';
 import { assertUnderCap, costOf, recordSpend, SpendCapError } from '../guard/spend';
 import { getAdapter } from '../llm';
-import type { LlmUsage } from '../llm/adapter';
+import { LlmError, type LlmUsage } from '../llm/adapter';
 import { finishJob } from '../jobs/store';
 import type { Job, LectureStage } from '../jobs/types';
 import { combinePrompt, systemPrompt } from '../prompts';
@@ -21,52 +22,60 @@ function updateJobStage(job: Job) {
   else if (stages.some((s) => s === 'verifying')) job.status = 'verifying';
 }
 
-function friendlyError(err: unknown): string {
+export function friendlyError(err: unknown): string {
   if (err instanceof SpendCapError) return err.message;
-  const e = err as { name?: string; message?: string; statusCode?: number };
+  const raw = RetryError.isInstance(err) ? err.lastError : err;
+  if (raw instanceof SpendCapError) return raw.message;
+  const e = raw as { name?: string; message?: string; statusCode?: number };
   if (e?.statusCode === 401 || e?.statusCode === 403) return 'The AI provider rejected the API key. Check the server configuration.';
   if (e?.statusCode === 429) return 'The AI provider is rate-limiting requests right now. Try again in a few minutes.';
+  if (e?.statusCode === 413) return 'This PDF is too large for the AI provider. Try splitting it into smaller files.';
   if (e?.statusCode && e.statusCode >= 500) return 'The AI provider had a server error. Try again in a few minutes.';
   if (e?.name === 'LlmError' && e.message) return e.message;
+  if (e?.name === 'TimeoutError' || /timed? ?out/i.test(e?.message ?? '')) return 'The AI provider stopped responding. Try again.';
   return e?.message ? `Generation failed: ${e.message}` : 'Generation failed.';
 }
 
 export async function runJob(job: Job): Promise<void> {
-  const adapter = getAdapter();
-  const cfg = job.genConfig;
   const signal = job.abort.signal;
   job.startedAt = Date.now();
-
-  const onUsage = (u: LlmUsage) => {
-    const cost = costOf(u);
-    job.usage.inputTokens += u.inputTokens;
-    job.usage.outputTokens += u.outputTokens;
-    job.usage.cachedInputTokens += u.cachedInputTokens ?? 0;
-    job.usage.costUsd += cost;
-    recordSpend(cost);
-  };
-  const checkpoint = () => {
-    if (signal.aborted) throw signal.reason ?? new Error('canceled');
-    assertUnderCap();
-  };
-  const setStage = (i: number, stage: LectureStage, error?: string) => {
-    job.progress.lectures[i].stage = stage;
-    if (error) job.progress.lectures[i].error = error;
-    updateJobStage(job);
-  };
+  const lectureQueue = new PQueue({ concurrency: LECTURE_CONCURRENCY });
 
   try {
+    const adapter = getAdapter();
+    const cfg = job.genConfig;
+    const verifyModel = env().LLM_VERIFY_MODEL;
+
+    const onUsage = (u: LlmUsage) => {
+      const cost = costOf(u);
+      job.usage.inputTokens += u.inputTokens;
+      job.usage.outputTokens += u.outputTokens;
+      job.usage.cachedInputTokens += u.cachedInputTokens ?? 0;
+      job.usage.costUsd += cost;
+      recordSpend(cost, job.id);
+    };
+    const checkpoint = () => {
+      if (signal.aborted) throw signal.reason ?? new Error('canceled');
+      assertUnderCap();
+    };
+    const setStage = (i: number, stage: LectureStage, error?: string) => {
+      job.progress.lectures[i].stage = stage;
+      if (error) job.progress.lectures[i].error = error;
+      updateJobStage(job);
+    };
+
     job.status = 'generating';
     const files = job.files;
     const sections: Array<LectureSection | undefined> = new Array(files.length);
-    const failures: string[] = [];
-    const queue = new PQueue({ concurrency: LECTURE_CONCURRENCY });
+    const failures: Array<{ name: string; reason: string }> = [];
 
-    await Promise.all(
+    // allSettled: one lecture's failure (or the spend cap) never leaves the
+    // other lecture running against a job that has already finished.
+    await Promise.allSettled(
       files.map((file, i) =>
-        queue.add(async () => {
-          checkpoint();
+        lectureQueue.add(async () => {
           try {
+            checkpoint();
             const draft = await runLecture({
               adapter,
               cfg,
@@ -74,33 +83,37 @@ export async function runJob(job: Job): Promise<void> {
               lectureIndex: i,
               lectureCount: files.length,
               cacheKeyBase: `${job.id}:${i}`,
-              verifyModel: env().LLM_VERIFY_MODEL,
+              verifyModel,
               signal,
               hooks: { onStage: (s) => setStage(i, s), onUsage, checkpoint },
             });
             sections[i] = postprocessLecture(draft, { cfg, seedKey: `${job.id}:${i}`, sourceName: file.name });
             setStage(i, 'done');
           } catch (err) {
-            if (signal.aborted || err instanceof SpendCapError) throw err;
+            if (signal.aborted) throw err;
             console.error(`[job ${job.id}] lecture ${i} failed`, err);
-            setStage(i, 'error', friendlyError(err));
-            failures.push(file.name);
+            const reason = friendlyError(err);
+            setStage(i, 'error', reason);
+            failures.push({ name: file.name, reason });
           }
         }),
       ),
     );
+    if (signal.aborted) throw signal.reason ?? new Error('canceled');
 
     const done = sections.filter((s): s is LectureSection => s !== undefined);
-    if (done.length === 0) throw new Error(job.progress.lectures.find((l) => l.error)?.error ?? 'Every lecture failed.');
+    if (done.length === 0) {
+      throw new LlmError(failures[0]?.reason ?? 'Every lecture failed.');
+    }
 
     let guides: Guide[];
     if (cfg.mode === 'perFile' || done.length === 1) {
       guides = done.map((s) => buildSingleGuide(s, cfg, adapter.model));
     } else {
       job.status = 'combining';
-      checkpoint();
       let combine: CombineDraft;
       try {
+        checkpoint();
         combine = await callLlm(
           adapter,
           {
@@ -127,7 +140,8 @@ export async function runJob(job: Job): Promise<void> {
           onUsage,
         );
       } catch (err) {
-        if (signal.aborted || err instanceof SpendCapError) throw err;
+        if (signal.aborted) throw err;
+        // Keep the paid-for lectures: fall back to deterministic titles.
         console.error(`[job ${job.id}] combine failed; using fallback titles`, err);
         combine = fallbackCombine(done, cfg);
       }
@@ -135,17 +149,23 @@ export async function runJob(job: Job): Promise<void> {
     }
     if (failures.length) {
       for (const gd of guides) {
-        gd.notes.push({
-          type: 'unreadable',
-          text: `Not included (generation failed): ${failures.join(', ')}.`,
-        });
+        for (const f of failures) {
+          gd.notes.push({ type: 'unreadable', text: `Not included: "${f.name}" (${f.reason})` });
+        }
       }
     }
     job.guides = guides;
     finishJob(job, 'done');
   } catch (err) {
-    if (signal.aborted) {
-      finishJob(job, 'canceled', 'Canceled.');
+    const wasAborted = signal.aborted;
+    // Stop anything still running for this job before marking it finished.
+    if (!wasAborted) job.abort.abort(err);
+    lectureQueue.clear();
+    await lectureQueue.onIdle().catch(() => {});
+    if (wasAborted) {
+      const reason = signal.reason instanceof Error ? signal.reason.message : 'Canceled.';
+      if (/canceled by user/i.test(reason)) finishJob(job, 'canceled', 'Canceled.');
+      else finishJob(job, 'error', `Stopped: ${reason}.`);
       return;
     }
     console.error(`[job ${job.id}] failed`, err);

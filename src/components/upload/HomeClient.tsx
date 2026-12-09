@@ -93,6 +93,10 @@ export function HomeClient() {
             View it
           </Link>
         </div>
+      ) : limits.data?.otherJobInProgress ? (
+        <div className="mt-4 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-600">
+          Someone on your network is generating a guide right now; you can start yours when it finishes.
+        </div>
       ) : null}
 
       <section className="mt-6">
