@@ -12,6 +12,16 @@ export async function registerNode() {
   if (g.__studysweetBooted) return;
   g.__studysweetBooted = true;
 
+  // Look up model prices (no PRICE_* env vars needed). A model id the price
+  // list doesn't know is a config error: fail fast. Network errors just retry.
+  const { refreshPricing, UnknownModelPriceError } = await import('./pricing');
+  await refreshPricing().catch((err) => {
+    if (err instanceof UnknownModelPriceError) {
+      console.error(`\n${err.message}\n`);
+      process.exit(1);
+    }
+  });
+
   const shutdown = async (signal: string) => {
     console.log(`[studysweet] ${signal}: stopping new jobs, aborting running ones, closing Chromium`);
     const [{ stopAccepting }, { allJobs }, { closeBrowser }] = await Promise.all([

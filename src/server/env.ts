@@ -28,9 +28,6 @@ const EnvSchema = z
     PRICE_INPUT_PER_MTOK: z.coerce.number().nonnegative().optional(),
     PRICE_OUTPUT_PER_MTOK: z.coerce.number().nonnegative().optional(),
     PRICE_CACHED_INPUT_PER_MTOK: z.coerce.number().nonnegative().optional(),
-    PRICE_CACHE_WRITE_PER_MTOK: z.coerce.number().nonnegative().optional(),
-    PRICE_VERIFY_INPUT_PER_MTOK: z.coerce.number().nonnegative().optional(),
-    PRICE_VERIFY_OUTPUT_PER_MTOK: z.coerce.number().nonnegative().optional(),
     ANTHROPIC_PROMPT_CACHE: z.enum(['off', '5m', '1h']).default('off'),
     TRUSTED_PROXY_HOPS: int(1),
     PDF_RENDERS_PER_IP_PER_HOUR: int(60),
@@ -55,18 +52,21 @@ const EnvSchema = z
     if (e.LLM_PROVIDER === 'anthropic') req('ANTHROPIC_API_KEY', 'when LLM_PROVIDER=anthropic');
     if (e.LLM_PROVIDER === 'openai') req('OPENAI_API_KEY', 'when LLM_PROVIDER=openai');
     if (e.LLM_PROVIDER === 'openai-compatible') req('OPENAI_COMPATIBLE_BASE_URL', 'when LLM_PROVIDER=openai-compatible');
-    if (e.LLM_PROVIDER !== 'mock') {
-      req('PRICE_INPUT_PER_MTOK', 'unless LLM_PROVIDER=mock (USD per million input tokens)');
-      req('PRICE_OUTPUT_PER_MTOK', 'unless LLM_PROVIDER=mock (USD per million output tokens)');
-      req('LLM_MODEL', 'unless LLM_PROVIDER=mock (e.g. the current Claude Sonnet model id)');
+    if (e.LLM_PROVIDER === 'openai' || e.LLM_PROVIDER === 'openai-compatible') {
+      req('LLM_MODEL', `when LLM_PROVIDER=${e.LLM_PROVIDER}`);
     }
-    if (e.NODE_ENV === 'production') req('RENDER_SECRET', 'in production (any long random string)');
+    if ((e.PRICE_INPUT_PER_MTOK === undefined) !== (e.PRICE_OUTPUT_PER_MTOK === undefined)) {
+      ctx.addIssue({ code: 'custom', path: ['PRICE_INPUT_PER_MTOK'], message: 'set both PRICE_INPUT_PER_MTOK and PRICE_OUTPUT_PER_MTOK, or neither' });
+    }
     if (e.MAX_TOTAL_MB < e.MAX_FILE_MB) {
       ctx.addIssue({ code: 'custom', path: ['MAX_TOTAL_MB'], message: 'must be >= MAX_FILE_MB' });
     }
   });
 
 export type Env = z.infer<typeof EnvSchema> & { RENDER_SECRET: string; LLM_MODEL: string };
+
+/** Default model per provider, so LLM_MODEL is optional for these. */
+export const DEFAULT_MODELS: Partial<Record<string, string>> = { anthropic: 'claude-sonnet-5-5', mock: 'mock' };
 
 const g = globalThis as unknown as { __studysweetEnv?: Env };
 
@@ -79,10 +79,10 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   const e = parsed.data;
   return {
     ...e,
-    // Dev convenience: a per-process secret is fine because print tokens are
-    // minted and consumed by the same process.
+    // Print tokens are minted and verified by this same process (single
+    // replica), so a random per-process secret is enough by default.
     RENDER_SECRET: e.RENDER_SECRET ?? randomBytes(32).toString('hex'),
-    LLM_MODEL: e.LLM_MODEL ?? (e.LLM_PROVIDER === 'mock' ? 'mock' : ''),
+    LLM_MODEL: e.LLM_MODEL ?? DEFAULT_MODELS[e.LLM_PROVIDER] ?? '',
   };
 }
 

@@ -2,6 +2,7 @@ import { DEPTH_PRESETS, GenerationConfigSchema } from '@/lib/config';
 import { env } from '../env';
 import { rateCheck, rateHit } from '../guard/rateLimit';
 import { estimateCost, reserveSpend, spendRemaining } from '../guard/spend';
+import { ensurePricing } from '../pricing';
 import { apiError, minutesText } from '../http/errors';
 import { inspectPdf, PdfInputError } from '../pdf/inspect';
 import { enqueue, hasCapacity } from './queue';
@@ -39,6 +40,9 @@ async function createJobGuarded(request: Request, ip: string, ownerHash: string)
   const e = env();
 
   if (!hasCapacity()) return tooBusy();
+  if (!(await ensurePricing())) {
+    return apiError(503, 'busy', 'The service is still starting up (loading model prices). Try again in a minute.');
+  }
   const rate = rateCheck(`jobs:${ip}`, e.JOBS_PER_IP_PER_HOUR);
   if (!rate.allowed) {
     return apiError(

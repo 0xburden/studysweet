@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PDFDocument } from 'pdf-lib';
 import { DEFAULT_GENERATION_CONFIG, GenerationConfigSchema, renderConfigFromSearchParams } from '@/lib/config';
 import { loadEnv, resetEnvCache } from '@/server/env';
+import { refreshPricing, resetPricing } from '@/server/pricing';
 import { clientIpFrom } from '@/server/guard/clientIp';
 import { rateCheck, rateHit, resetRateLimits } from '@/server/guard/rateLimit';
 import { hasPdfMagic, inspectPdf, isHealthyText, PdfInputError } from '@/server/pdf/inspect';
@@ -36,9 +37,18 @@ describe('env', () => {
     expect(e.DAILY_SPEND_CAP_USD).toBe(10);
     expect(e.RENDER_SECRET.length).toBeGreaterThan(10);
   });
-  it('fails fast with readable messages', () => {
+  it('needs only an API key for Anthropic (model, prices, secret have defaults)', () => {
     expect(() => loadEnv({ LLM_PROVIDER: 'anthropic', NODE_ENV: 'production' } as unknown as NodeJS.ProcessEnv)).toThrow(
-      /ANTHROPIC_API_KEY[\s\S]*PRICE_INPUT_PER_MTOK[\s\S]*RENDER_SECRET/,
+      /ANTHROPIC_API_KEY/,
+    );
+    const e = loadEnv({ ANTHROPIC_API_KEY: 'k', NODE_ENV: 'production' } as unknown as NodeJS.ProcessEnv);
+    expect(e.LLM_PROVIDER).toBe('anthropic');
+    expect(e.LLM_MODEL).toBe('claude-sonnet-5-5');
+    expect(e.RENDER_SECRET.length).toBeGreaterThan(10);
+  });
+  it('fails fast with readable messages', () => {
+    expect(() => loadEnv({ LLM_PROVIDER: 'openai', PRICE_INPUT_PER_MTOK: '1' } as unknown as NodeJS.ProcessEnv)).toThrow(
+      /OPENAI_API_KEY[\s\S]*LLM_MODEL[\s\S]*PRICE_OUTPUT_PER_MTOK|OPENAI_API_KEY[\s\S]*LLM_MODEL[\s\S]*both/,
     );
   });
 });
@@ -164,12 +174,14 @@ describe('text fallback', () => {
 });
 
 describe('spend', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.stubEnv('LLM_PROVIDER', 'mock');
     vi.stubEnv('PRICE_INPUT_PER_MTOK', '3');
     vi.stubEnv('PRICE_OUTPUT_PER_MTOK', '15');
     vi.stubEnv('DAILY_SPEND_CAP_USD', '10');
     resetEnvCache();
+    resetPricing();
+    await refreshPricing();
   });
   afterEach(() => {
     vi.unstubAllEnvs();

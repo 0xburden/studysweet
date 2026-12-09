@@ -25,17 +25,30 @@ Open http://localhost:3000, add any PDFs, and click **Generate**. With `LLM_PROV
 
 ## Using a real model
 
-Set these in `.env.local` (dev) or your deployment environment:
+The only required setting is the API key:
 
 ```bash
-LLM_PROVIDER=anthropic
-LLM_MODEL=claude-sonnet-5-5          # any model id the provider accepts
+LLM_PROVIDER=anthropic               # the default
 ANTHROPIC_API_KEY=sk-ant-...
-PRICE_INPUT_PER_MTOK=...             # USD per million tokens for LLM_MODEL (for the spend cap)
-PRICE_OUTPUT_PER_MTOK=...
-PRICE_CACHED_INPUT_PER_MTOK=...      # optional
-DAILY_SPEND_CAP_USD=10
 ```
+
+Everything else has a default:
+
+| Setting | Default | Notes |
+|---|---|---|
+| `LLM_MODEL` | `claude-sonnet-5-5` | Any model id the provider accepts. |
+| `LLM_VERIFY_MODEL` | same as `LLM_MODEL` | Optional cheaper model for the verify pass, e.g. `claude-haiku-5-5`. |
+| `DAILY_SPEND_CAP_USD` | `10` | |
+| Model prices | looked up automatically | See **Pricing** below. |
+
+**Pricing.** Model prices for the spend cap are looked up automatically from the public [Vercel AI Gateway price list](https://ai-gateway.vercel.sh/v1/models), at startup and then daily.
+
+- Tiered prices are applied by request size, and the verify model is priced on its own.
+- These are the Gateway's published prices, which normally match the provider's list prices but aren't guaranteed to.
+- To override the lookup for `LLM_MODEL`, set `PRICE_INPUT_PER_MTOK` and `PRICE_OUTPUT_PER_MTOK` (optionally `PRICE_CACHED_INPUT_PER_MTOK`).
+- If the model id isn't in the list, the server refuses to start with a clear message.
+- If the list can't be reached, the server still starts but refuses new jobs until prices load. It retries every minute.
+- Mock and self-hosted models are treated as free unless you set prices.
 
 The other providers are:
 
@@ -86,7 +99,7 @@ The model returns `correct` + `distractors`, and **the server** shuffles the opt
 | GET | `/api/jobs/:id/pdf` | `?theme=&density=&includeAnswerKey=&mcqColumns=&guide=` |
 | POST | `/api/render` | `{ bundle \| guide, guideIndex, render }` re-renders a saved guide (no LLM) |
 | GET | `/api/limits` | remaining quota for the caller |
-| GET | `/api/health` | `{ ok, chromium, jobs }` |
+| GET | `/api/health` | `{ ok, chromium, jobs, pricing }` |
 
 Errors always have the shape `{ error: { code, message } }`, and the message is shown to the user as is.
 
@@ -107,7 +120,7 @@ Errors always have the shape `{ error: { code, message } }`, and the message is 
 
 1. Create an application from this repo with build type **Dockerfile**, on port **3000**.
 2. Add a domain with HTTPS (built-in Traefik). Keep `TRUST_PROXY=true`.
-3. Set the env vars: provider/model/key, prices, `RENDER_SECRET` (e.g. `openssl rand -hex 32`), and any limits you want to change.
+3. Set `ANTHROPIC_API_KEY`, plus any defaults you want to change (model, spend cap, limits). The server needs outbound HTTPS to fetch the price list.
 4. Use **1 replica** (state is in memory), with a memory limit of at least 2 GB (Chromium plus the in-memory PDFs).
 5. Check that the proxy allows request bodies up to `MAX_TOTAL_MB`.
 

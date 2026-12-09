@@ -1,5 +1,6 @@
 import { env } from '../env';
 import type { LlmUsage } from '../llm/adapter';
+import { pricesFor, rateAt } from '../pricing';
 
 type State = { day: string; spentUsd: number; reserved: Map<string, number> };
 const g = globalThis as unknown as { __studysweetSpend?: State };
@@ -46,28 +47,19 @@ export function releaseSpend(jobId: string) {
   state.reserved.delete(jobId);
 }
 
-type Prices = { input: number; output: number; cachedInput: number; cacheWrite: number };
-
-export function prices(model?: string): Prices {
-  const e = env();
-  const isVerify = !!model && !!e.LLM_VERIFY_MODEL && model === e.LLM_VERIFY_MODEL && model !== e.LLM_MODEL;
-  const input = (isVerify ? e.PRICE_VERIFY_INPUT_PER_MTOK : undefined) ?? e.PRICE_INPUT_PER_MTOK ?? 0;
-  const output = (isVerify ? e.PRICE_VERIFY_OUTPUT_PER_MTOK : undefined) ?? e.PRICE_OUTPUT_PER_MTOK ?? 0;
-  return {
-    input,
-    output,
-    cachedInput: e.PRICE_CACHED_INPUT_PER_MTOK ?? input * 0.1,
-    // Anthropic: 5-minute cache writes cost 1.25× input, 1-hour writes 2×.
-    cacheWrite: e.PRICE_CACHE_WRITE_PER_MTOK ?? input * (e.ANTHROPIC_PROMPT_CACHE === '1h' ? 2 : 1.25),
-  };
-}
-
+/** Cost of one call, using the tier for its input size. */
 export function costOf(u: LlmUsage): number {
-  const p = prices(u.model);
-  const cached = Math.min(u.cachedInputTokens ?? 0, u.inputTokens);
-  const written = Math.min(u.cacheWriteTokens ?? 0, u.inputTokens - cached);
-  const plain = u.inputTokens - cached - written;
-  return (plain * p.input + cached * p.cachedInput + written * p.cacheWrite + u.outputTokens * p.output) / 1_000_000;
+  const p = pricesFor(u.model);
+  const n = u.inputTokens;
+  const cached = Math.min(u.cachedInputTokens ?? 0, n);
+  const written = Math.min(u.cacheWriteTokens ?? 0, n - cached);
+  const plain = n - cached - written;
+  return (
+    plain * rateAt(p.input, n) +
+    cached * rateAt(p.cacheRead, n) +
+    written * rateAt(p.cacheWrite, n) +
+    u.outputTokens * rateAt(p.output, n)
+  );
 }
 
 /** Record actual spend for today (and draw down the job's reservation). */
@@ -82,10 +74,12 @@ export function recordSpend(usd: number, jobId?: string) {
  * pages × 4,600 input tokens × (verify ? 1.4 : 1) + lectures × maxOutputTokens × 0.6 output tokens.
  */
 export function estimateCost(opts: { pages: number; lectures: number; verify: boolean; maxOutputTokens: number }) {
-  const p = prices();
+  const p = pricesFor();
   const inputTokens = opts.pages * 4600 * (opts.verify ? 1.4 : 1);
   const outputTokens = opts.lectures * opts.maxOutputTokens * 0.6;
-  return (inputTokens * p.input + outputTokens * p.output) / 1_000_000;
+  // Tiered prices depend on request size: use a typical per-call size.
+  const perCall = Math.min(opts.pages / Math.max(1, opts.lectures), 100) * 4600;
+  return inputTokens * rateAt(p.input, perCall) + outputTokens * rateAt(p.output, perCall);
 }
 
 export class SpendCapError extends Error {
