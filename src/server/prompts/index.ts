@@ -59,6 +59,7 @@ export function systemPrompt(cfg: GenerationConfig): string {
     depthPearls: d.pearls,
     depthKnow: d.knowForExam,
     depthLength: d.length,
+    depthWords: d.words,
     sectionRules: sectionRules(cfg),
     customInstructions: cfg.customInstructions.trim()
       ? `\n# Additional instructions from the student\n\n${cfg.customInstructions.trim()}\n`
@@ -109,6 +110,18 @@ export function combinePrompt(v: {
       ? '{ heading, table }: the one cross-lecture table to know. Choose whichever fits the content best: a comparison table (heading like "The comparison table to know cold"; one column per lecture topic or entity) or a "Numbers you must memorize" table (rows = cutoffs, doses, targets; columns such as Item | Dogs | Cats | Notes). Keep it to one page (about 8 to 16 rows).'
       : 'null.',
     sectionsJson: v.sectionsJson,
+  });
+}
+
+/** Appended to the lecture prompt for the first half of a split generation. */
+export function contentOnlyNote(): string {
+  return 'For this response, produce every part of the section EXCEPT the MCQs: they are written in a separate step, so leave them out.';
+}
+
+export function mcqsPrompt(objectives: Array<{ objective: string }>, mcqCount: number): string {
+  return fill(load('mcqs'), {
+    mcqCount,
+    objectives: objectives.map((o, i) => `${i}: ${o.objective}`).join('\n'),
   });
 }
 

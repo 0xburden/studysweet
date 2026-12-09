@@ -30,7 +30,7 @@ Text fields may use ONLY this inline markup: `**bold**`, `*italic*`, `_{subscrip
 - Key tables: {{depthKeyTables}}
 - Clinical pearls rows: {{depthPearls}}
 - Know-for-the-exam bullets: {{depthKnow}}
-- Target length per lecture: {{depthLength}}
+- Target length per lecture: {{depthLength}}; {{depthWords}}. Stay compact: one tight line beats a paragraph. Don't restate the same fact in several sections.
 
 # Sections
 

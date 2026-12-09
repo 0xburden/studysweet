@@ -34,7 +34,9 @@ export function getAdapter(): LlmAdapter {
       adapter = createMockAdapter({ delayMs: e.MOCK_DELAY_MS });
       break;
   }
-  g.__studysweetAdapter = adapter;
+  // Cache in production only: in dev, HMR would otherwise keep a stale adapter
+  // built from old module code.
+  if (e.NODE_ENV === 'production') g.__studysweetAdapter = adapter;
   return adapter;
 }
 

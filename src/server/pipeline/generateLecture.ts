@@ -1,11 +1,21 @@
-import { DEPTH_PRESETS, type GenerationConfig } from '@/lib/config';
-import { LectureDraftSchema, VerifyResultSchema, type LectureDraft, type NoteDraft } from '@/lib/guide-schema';
-import type { LlmAdapter, LlmPart } from '../llm/adapter';
+import type { GenerationConfig } from '@/lib/config';
+import type { ZodType } from 'zod';
+import {
+  LectureContentDraftSchema,
+  LectureDraftSchema,
+  McqListDraftSchema,
+  VerifyResultSchema,
+  type LectureDraft,
+  type NoteDraft,
+  type VerifyResult,
+} from '@/lib/guide-schema';
+import { LlmError, type LlmAdapter, type LlmPart, type LlmTask } from '../llm/adapter';
+import { outputCap } from '../modelInfo';
 import { pdfInputMode } from '../llm';
 import { buildTextParts } from '../pdf/extractText';
 import { chunkRanges, splitPdf } from '../pdf/split';
 import type { JobFile } from '../jobs/types';
-import { chunkPrompt, lecturePrompt, mergePrompt, systemPrompt, verifyPrompt } from '../prompts';
+import { chunkPrompt, contentOnlyNote, lecturePrompt, mcqsPrompt, mergePrompt, systemPrompt, verifyPrompt } from '../prompts';
 import { callLlm, type UsageSink } from './llmCall';
 import { applyPatches } from './patch';
 import { SpendCapError } from '../guard/spend';
@@ -95,6 +105,10 @@ export type LectureRunHooks = {
   checkpoint: () => void;
 };
 
+export function isLengthError(err: unknown): boolean {
+  return err instanceof LlmError && err.kind === 'length';
+}
+
 /** GENERATE (+ chunk/merge for long decks) then optional VERIFY + patch for one lecture. */
 export async function runLecture(opts: {
   adapter: LlmAdapter;
@@ -109,27 +123,60 @@ export async function runLecture(opts: {
 }): Promise<LectureDraft> {
   const { adapter, cfg, file, hooks, signal } = opts;
   const system = systemPrompt(cfg);
-  const maxOutputTokens = DEPTH_PRESETS[cfg.depth].maxOutputTokens;
+  const outCap = outputCap(adapter.model);
   const meta = { lectureIndex: opts.lectureIndex, lectureCount: opts.lectureCount };
   hooks.onStage('generating');
   const { sources, extraNotes } = await buildSources(adapter, file, opts.cacheKeyBase);
 
-  let draft: LectureDraft;
-  if (sources.length === 1) {
-    draft = await callLlm(
+  /** One structured call over a source PDF (the doc parts come first, then the task prompt). */
+  async function pdfCall<T>(
+    src: Source,
+    schema: ZodType<T>,
+    task: LlmTask,
+    prompt: string,
+    maxOutputTokens: number,
+    model?: string,
+  ): Promise<T> {
+    return callLlm(
       adapter,
       {
-        task: 'lecture',
+        task,
         meta,
         system,
-        parts: [...sources[0].parts, { type: 'text', text: lecturePrompt(cfg) }],
-        schema: LectureDraftSchema,
+        parts: [...src.parts, { type: 'text', text: prompt }],
+        schema,
         maxOutputTokens,
         signal,
-        cacheKey: sources[0].cacheKey,
+        cacheKey: src.cacheKey,
+        model,
       },
       hooks.onUsage,
     );
+  }
+
+  /**
+   * Generate a section from one source. If the single response runs out of
+   * output tokens, split the work: the section without MCQs, then the MCQs,
+   * each with the full output budget.
+   */
+  async function generateSection(src: Source, prompt: string, mcqCount: number, task: LlmTask): Promise<LectureDraft> {
+    try {
+      return await pdfCall(src, LectureDraftSchema, task, prompt, outCap);
+    } catch (err) {
+      if (!isLengthError(err)) throw err;
+      console.warn(`[generate] ${file.name}: output limit reached; splitting into content + MCQs`);
+      hooks.checkpoint();
+      const content = await pdfCall(src, LectureContentDraftSchema, 'lectureContent', `${prompt}\n\n${contentOnlyNote()}`, outCap);
+      if (mcqCount === 0) return { ...content, mcqs: [] };
+      hooks.checkpoint();
+      const { mcqs } = await pdfCall(src, McqListDraftSchema, 'lectureMcqs', mcqsPrompt(content.objectives, mcqCount), outCap);
+      return { ...content, mcqs };
+    }
+  }
+
+  let draft: LectureDraft;
+  if (sources.length === 1) {
+    draft = await generateSection(sources[0], lecturePrompt(cfg), cfg.mcqsPerLecture, 'lecture');
   } else {
     const perPart = Math.max(3, Math.ceil((cfg.mcqsPerLecture * 1.3) / sources.length));
     // Chunks are independent: run up to 2 at a time.
@@ -140,37 +187,19 @@ export async function runLecture(opts: {
         const i = nextChunk++;
         const src = sources[i];
         hooks.checkpoint();
-        parts[i] = await callLlm(
-          adapter,
-          {
-            task: 'lectureChunk',
-            meta,
-            system,
-            parts: [
-              ...src.parts,
-              {
-                type: 'text',
-                text:
-                  lecturePrompt({ ...cfg, mcqsPerLecture: perPart }) +
-                  '\n\n' +
-                  chunkPrompt({
-                    firstPage: src.range[0],
-                    lastPage: src.range[1],
-                    totalPages: file.pages,
-                    fileName: file.name,
-                    partIndex: i + 1,
-                    partCount: sources.length,
-                    mcqCount: perPart,
-                  }),
-              },
-            ],
-            schema: LectureDraftSchema,
-            maxOutputTokens,
-            signal,
-            cacheKey: src.cacheKey,
-          },
-          hooks.onUsage,
-        );
+        const prompt =
+          lecturePrompt({ ...cfg, mcqsPerLecture: perPart }) +
+          '\n\n' +
+          chunkPrompt({
+            firstPage: src.range[0],
+            lastPage: src.range[1],
+            totalPages: file.pages,
+            fileName: file.name,
+            partIndex: i + 1,
+            partCount: sources.length,
+            mcqCount: perPart,
+          });
+        parts[i] = await generateSection(src, prompt, perPart, 'lectureChunk');
       }
     };
     await Promise.all([worker(), worker()]);
@@ -194,7 +223,7 @@ export async function runLecture(opts: {
           },
         ],
         schema: LectureDraftSchema,
-        maxOutputTokens,
+        maxOutputTokens: outCap,
         signal,
       },
       hooks.onUsage,
@@ -217,30 +246,20 @@ export async function runLecture(opts: {
     // One verify call per source slice; each reuses that slice's cached prefix.
     for (const src of sources) {
       hooks.checkpoint();
-      const result = await callLlm(
-        adapter,
-        {
-          task: 'verify',
-          meta,
-          system,
-          parts: [
-            ...src.parts,
-            {
-              type: 'text',
-              text:
-                (sources.length > 1
-                  ? `This PDF holds pages ${src.range[0]} to ${src.range[1]} of the lecture. Only check facts that come from these pages.\n\n`
-                  : '') + verifyPrompt(JSON.stringify(draft)),
-            },
-          ],
-          schema: VerifyResultSchema,
-          maxOutputTokens: 8000,
-          signal,
-          cacheKey: src.cacheKey,
-          model: opts.verifyModel,
-        },
-        hooks.onUsage,
-      );
+      const prompt =
+        (sources.length > 1
+          ? `This PDF holds pages ${src.range[0]} to ${src.range[1]} of the lecture. Only check facts that come from these pages.\n\n`
+          : '') + verifyPrompt(JSON.stringify(draft));
+      let result: VerifyResult;
+      try {
+        result = await pdfCall(src, VerifyResultSchema, 'verify', prompt, Math.min(outCap, 16_000), opts.verifyModel);
+      } catch (err) {
+        // A failed audit shouldn't throw away a good section.
+        if (signal.aborted || err instanceof SpendCapError) throw err;
+        console.warn(`[verify] ${file.name}: verify failed, keeping unverified section`, err);
+        draft = { ...draft, notes: [...draft.notes, { type: 'unreadable', text: 'The verify pass could not complete for part of this lecture; double-check numbers against the slides.' }] };
+        continue;
+      }
       const { draft: patched, skipped } = applyPatches(draft, result.patches);
       if (skipped.length) console.warn(`[verify] ${file.name}: skipped patches`, skipped);
       draft = { ...patched, notes: [...patched.notes, ...result.notes] };

@@ -2,6 +2,7 @@ import { DEPTH_PRESETS, GenerationConfigSchema } from '@/lib/config';
 import { env } from '../env';
 import { rateCheck, rateHit } from '../guard/rateLimit';
 import { estimateCost, reserveSpend, spendRemaining } from '../guard/spend';
+import { ensureModelInfo } from '../modelInfo';
 import { ensurePricing } from '../pricing';
 import { apiError, minutesText } from '../http/errors';
 import { inspectPdf, PdfInputError } from '../pdf/inspect';
@@ -43,6 +44,7 @@ async function createJobGuarded(request: Request, ip: string, ownerHash: string)
   if (!(await ensurePricing())) {
     return apiError(503, 'busy', 'The service is still starting up (loading model prices). Try again in a minute.');
   }
+  await ensureModelInfo();
   const rate = rateCheck(`jobs:${ip}`, e.JOBS_PER_IP_PER_HOUR);
   if (!rate.allowed) {
     return apiError(
@@ -120,7 +122,7 @@ async function createJobGuarded(request: Request, ip: string, ownerHash: string)
     pages,
     lectures: files.length,
     verify: cfg.verifyPass,
-    maxOutputTokens: DEPTH_PRESETS[cfg.depth].maxOutputTokens,
+    maxOutputTokens: DEPTH_PRESETS[cfg.depth].expectedOutputTokens,
   });
   if (estimateUsd > spendRemaining()) {
     return apiError(

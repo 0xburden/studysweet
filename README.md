@@ -55,7 +55,13 @@ The other providers are:
 - **OpenAI:** set `LLM_PROVIDER=openai` and `OPENAI_API_KEY`. PDFs are sent natively. Set `PDF_INPUT_MODE=text+images` if your model can't read PDFs.
 - **OpenAI-compatible (self-hosted):** set `LLM_PROVIDER=openai-compatible` and `OPENAI_COMPATIBLE_BASE_URL` (plus `OPENAI_COMPATIBLE_API_KEY` if your server needs one). Text is extracted page by page. Pages with a missing or garbled text layer are rasterized to PNG and sent as images. With `PDF_INPUT_MODE=text`, those pages are marked unreadable instead.
 
-**Prompt caching** (`ANTHROPIC_PROMPT_CACHE=off|5m|1h`, default `off`) marks the PDF so the verify pass can reuse it from the cache. It is off by default for two reasons: a long generate call can outlast the 5-minute cache, and the verify call uses a different output schema, which may invalidate the cached prefix. When it is on, the server logs cache reads and writes for each call, so you can measure whether it actually saves money for your model.
+**Model limits.** At startup the server reads each model's max output tokens and context window from Anthropic's models API (`claude-sonnet-5-5`: 128k output, 1M context).
+
+- Each call may produce up to the model's max output, capped at 64k tokens. The depth setting gives the model a target length instead.
+- With a 1M context, Anthropic accepts up to 600 PDF pages per request, so a deck within the 200-page limit goes in one call. Only files over about 22 MB are split, because of the request size limit.
+- If a response still hits the output limit, that lecture is redone in two calls: the section without MCQs, then the MCQs, each with the full budget.
+
+**Prompt caching** (`ANTHROPIC_PROMPT_CACHE=off|5m|1h`, default `off`). I measured it: a different structured-output schema invalidates Anthropic's cache. Generate, split, and verify each use their own schema, and one shared schema is too large for Anthropic's structured-output grammar, so caching would only add the cache-write premium.
 
 All environment variables are validated at startup with readable errors. See [`.env.example`](.env.example) for the full list and defaults.
 
@@ -67,7 +73,8 @@ POST /api/jobs (PDFs + options)
   → rate limit / concurrency / spend-cap pre-flight
   → in-memory queue (MAX_CONCURRENT_JOBS)
       per lecture (2 in parallel):
-        GENERATE  (decks over 100 pages are split into ≤50-page chunks + a MERGE call)
+        GENERATE  (one call per deck; over the model's page limit or ~22 MB → chunks + MERGE;
+                   hit the output limit → split into section + MCQs calls)
         VERIFY    (re-checks numbers, recomputes math, JSON-pointer patches)
       COMBINE     (≥2 lectures: title, subtitle, cover table; text only)
       post-process (no LLM): strip HTML, remove em dashes, fix table rows,
@@ -113,8 +120,10 @@ Errors always have the shape `{ error: { code, message } }`, and the message is 
   - Actual usage is recorded for every call, including failed ones.
   - If the cap is crossed mid-run, lectures already generated are kept, unverified if needed, and listed in the notes. The remaining lectures are left out.
 - Uploads: `MAX_FILES` (10), `MAX_FILE_MB` (50), `MAX_TOTAL_MB` (150), `MAX_PAGES_PER_FILE` (200). Only PDFs are accepted, checked by magic bytes.
-  - Decks over 100 pages (Anthropic's per-request PDF limit) or about 22 MB are split into chunks of up to 50 pages. The chunks are generated two at a time, merged into one lecture section, and each chunk is verified against its own pages.
-  - A 200-page deck is 4 chunks: roughly 1.3M input tokens with verify, about $3 on Sonnet 5.5, and several more minutes than a normal deck.
+  - Decks over the model's per-request PDF page limit (600 pages for 1M-context models, else 100) or about 22 MB are split into chunks. The chunks are generated two at a time, merged into one lecture section, and each chunk is verified against its own pages.
+  - Measured with `claude-sonnet-5-5` and the verify pass on:
+    - 40-page Proteinuria deck: about 2 min and $0.42.
+    - 103-page CKD deck plus a 22-page, 33 MB hypertension deck (split by size): about 6 min and $1.61 together.
 - **Everything is in memory.** Results last about 2 hours (`JOB_TTL_MINUTES`). A restart or redeploy loses running jobs and results, and resets the rate limits and the spend counter. Users can save the `.json` and reopen or reprint it later.
 - Uploaded PDF bytes are discarded as soon as generation ends.
 

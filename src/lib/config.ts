@@ -78,7 +78,11 @@ export function renderConfigToSearchParams(rc: RenderConfig): URLSearchParams {
   });
 }
 
-/** Depth presets, used by prompts and token budgets. */
+/**
+ * Depth presets, used by prompts and the cost estimate. `expectedOutputTokens`
+ * feeds the pre-flight estimate only; the per-call output cap comes from the
+ * model's own limit (server/modelInfo.ts).
+ */
 export const DEPTH_PRESETS = {
   quick: {
     objectives: 'precise, 1 to 4 sentences each',
@@ -86,7 +90,8 @@ export const DEPTH_PRESETS = {
     pearls: '8 to 12',
     knowForExam: '5 to 7',
     length: 'about 2 to 3 pages plus MCQs',
-    maxOutputTokens: 16_000,
+    expectedOutputTokens: 16_000,
+    words: 'about 2,500 to 3,500 words, not counting MCQs',
   },
   standard: {
     objectives: 'fuller answers',
@@ -94,7 +99,8 @@ export const DEPTH_PRESETS = {
     pearls: '10 to 16',
     knowForExam: '6 to 8',
     length: 'about 3 to 5 pages plus MCQs',
-    maxOutputTokens: 24_000,
+    expectedOutputTokens: 24_000,
+    words: 'about 4,000 to 5,500 words, not counting MCQs',
   },
   deep: {
     objectives: 'exhaustive, with all numbers',
@@ -102,6 +108,7 @@ export const DEPTH_PRESETS = {
     pearls: '14 to 20',
     knowForExam: '8 to 10',
     length: 'about 5 to 8 pages plus MCQs',
-    maxOutputTokens: 32_000,
+    expectedOutputTokens: 32_000,
+    words: 'about 6,000 to 9,000 words, not counting MCQs',
   },
 } as const;

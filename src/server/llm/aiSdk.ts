@@ -3,7 +3,7 @@ import type { GenerateArgs, GenerateResult, LlmAdapter, LlmPart } from './adapte
 import { LlmError, SchemaMismatchError, type LlmUsage } from './adapter';
 
 /** Abort calls whose stream stalls or runs far too long, so a job can't hang. */
-const TIMEOUTS = { firstChunkMs: 180_000, chunkMs: 120_000, totalMs: 25 * 60_000 };
+const TIMEOUTS = { firstChunkMs: 180_000, chunkMs: 120_000, totalMs: 40 * 60_000 };
 
 function toUsage(u: Partial<LanguageModelUsage> | undefined, model: string): LlmUsage {
   return {
@@ -100,6 +100,7 @@ export function createAiSdkAdapter(opts: AiSdkAdapterOptions): LlmAdapter {
               'This lecture produced more content than fits in one response. Try the "quick" depth or fewer MCQs per lecture.',
               false,
               u,
+              'length',
             );
           }
           // Surface the raw text so the caller can attempt a repair pass.

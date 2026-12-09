@@ -5,7 +5,7 @@ export type LlmPart =
   | { type: 'pdf'; data: Uint8Array; name: string }
   | { type: 'image'; data: Uint8Array; mediaType: 'image/png' };
 
-export type LlmTask = 'lecture' | 'lectureChunk' | 'merge' | 'verify' | 'combine' | 'repair';
+export type LlmTask = 'lecture' | 'lectureChunk' | 'lectureContent' | 'lectureMcqs' | 'merge' | 'verify' | 'combine' | 'repair';
 
 export type LlmUsage = {
   inputTokens: number;
@@ -49,6 +49,8 @@ export class LlmError extends Error {
     readonly retryable = false,
     /** Tokens consumed by the failed call, if known (still billed). */
     readonly usage?: LlmUsage,
+    /** 'length' = the response hit the output-token limit. */
+    readonly kind: 'length' | 'other' = 'other',
   ) {
     super(message);
     this.name = 'LlmError';

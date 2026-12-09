@@ -15,6 +15,8 @@ export async function registerNode() {
   // Look up model prices (no PRICE_* env vars needed). A model id the price
   // list doesn't know is a config error: fail fast. Network errors just retry.
   const { refreshPricing, UnknownModelPriceError } = await import('./pricing');
+  const { loadModelInfo } = await import('./modelInfo');
+  void loadModelInfo(); // output/context limits; falls back to defaults on failure
   await refreshPricing().catch((err) => {
     if (err instanceof UnknownModelPriceError) {
       console.error(`\n${err.message}\n`);

@@ -85,6 +85,12 @@ export const VerifyResultSchema = z.object({
   notes: z.array(NoteDraftSchema),
 });
 
+/** A lecture section without its MCQs (first half of a split generation). */
+export const LectureContentDraftSchema = z.object(lectureCommon);
+
+/** Just the MCQs (second half of a split generation). */
+export const McqListDraftSchema = z.object({ mcqs: z.array(McqDraftSchema) });
+
 // ---------- Stored guide ----------
 
 export const LETTERS = ['A', 'B', 'C', 'D'] as const;
@@ -134,6 +140,7 @@ export type LectureDraft = z.infer<typeof LectureDraftSchema>;
 export type CombineDraft = z.infer<typeof CombineDraftSchema>;
 export type VerifyPatch = z.infer<typeof VerifyPatchSchema>;
 export type VerifyResult = z.infer<typeof VerifyResultSchema>;
+export type LectureContentDraft = z.infer<typeof LectureContentDraftSchema>;
 export type Mcq = z.infer<typeof McqSchema>;
 export type LectureSection = z.infer<typeof LectureSectionSchema>;
 export type Guide = z.infer<typeof GuideSchema>;

@@ -46,16 +46,25 @@ export function createMockAdapter(opts: { delayMs: number }): LlmAdapter {
     async generate<T>(args: GenerateArgs<T>): Promise<GenerateResult<T>> {
       await sleep(opts.delayMs, args.signal);
       const fx = fixture();
+      const lecture = (): LectureDraft => {
+        const i = args.meta?.lectureIndex ?? 0;
+        return structuredClone(fx.lectures[i % fx.lectures.length]);
+      };
       let output: unknown;
       switch (args.task) {
         case 'lecture':
         case 'lectureChunk':
-        case 'merge': {
-          const i = args.meta?.lectureIndex ?? 0;
-          const lec: LectureDraft = structuredClone(fx.lectures[i % fx.lectures.length]);
-          output = lec;
+        case 'merge':
+          output = lecture();
+          break;
+        case 'lectureContent': {
+          const { mcqs: _m, ...content } = lecture();
+          output = content;
           break;
         }
+        case 'lectureMcqs':
+          output = { mcqs: lecture().mcqs };
+          break;
         case 'verify': {
           const v: VerifyResult = { patches: [], notes: [] };
           output = v;
