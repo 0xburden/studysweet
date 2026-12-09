@@ -106,7 +106,15 @@ export function HomeClient() {
 
       <section className="mt-6">
         <h2 className="mb-2 text-sm font-semibold text-gray-800">2. Add lecture PDFs</h2>
-        <Dropzone onFiles={addFiles} disabled={generate.isPending} />
+        <Dropzone
+          onFiles={addFiles}
+          disabled={generate.isPending}
+          hint={
+            limits.data
+              ? `Up to ${limits.data.maxFiles} PDFs, ${limits.data.maxPagesPerFile} pages and ${limits.data.maxFileMb} MB each. Long decks take longer.`
+              : undefined
+          }
+        />
         {fileError ? <p className="mt-2 text-sm text-red-700" role="alert">{fileError}</p> : null}
         <div className="mt-3">
           <FileList items={items} onChange={setItems} />

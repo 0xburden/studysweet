@@ -112,7 +112,9 @@ Errors always have the shape `{ error: { code, message } }`, and the message is 
 - Daily spend cap (`DAILY_SPEND_CAP_USD`, UTC day). Each accepted job reserves its pre-flight estimate until it finishes, so jobs waiting in the queue can't overcommit the budget.
   - Actual usage is recorded for every call, including failed ones.
   - If the cap is crossed mid-run, lectures already generated are kept, unverified if needed, and listed in the notes. The remaining lectures are left out.
-- Uploads: `MAX_FILES`, `MAX_FILE_MB`, `MAX_TOTAL_MB`, `MAX_PAGES_PER_FILE`. Only PDFs are accepted, checked by magic bytes.
+- Uploads: `MAX_FILES` (10), `MAX_FILE_MB` (50), `MAX_TOTAL_MB` (150), `MAX_PAGES_PER_FILE` (200). Only PDFs are accepted, checked by magic bytes.
+  - Decks over 100 pages (Anthropic's per-request PDF limit) or about 22 MB are split into chunks of up to 50 pages. The chunks are generated two at a time, merged into one lecture section, and each chunk is verified against its own pages.
+  - A 200-page deck is 4 chunks: roughly 1.3M input tokens with verify, about $3 on Sonnet 5.5, and several more minutes than a normal deck.
 - **Everything is in memory.** Results last about 2 hours (`JOB_TTL_MINUTES`). A restart or redeploy loses running jobs and results, and resets the rate limits and the spend counter. Users can save the `.json` and reopen or reprint it later.
 - Uploaded PDF bytes are discarded as soon as generation ends.
 

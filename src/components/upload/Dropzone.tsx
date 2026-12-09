@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 
-export function Dropzone({ onFiles, disabled }: { onFiles: (files: File[]) => void; disabled?: boolean }) {
+export function Dropzone({ onFiles, disabled, hint }: { onFiles: (files: File[]) => void; disabled?: boolean; hint?: string }) {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   return (
@@ -32,6 +32,7 @@ export function Dropzone({ onFiles, disabled }: { onFiles: (files: File[]) => vo
       >
         Choose PDFs
       </button>
+      {hint ? <p className="mt-2 text-xs text-gray-500">{hint}</p> : null}
       <input
         ref={input}
         type="file"

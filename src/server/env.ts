@@ -38,7 +38,7 @@ const EnvSchema = z
     MAX_FILES: int(10),
     MAX_FILE_MB: num(50),
     MAX_TOTAL_MB: num(150),
-    MAX_PAGES_PER_FILE: int(120),
+    MAX_PAGES_PER_FILE: int(200),
     JOB_TTL_MINUTES: num(120),
     TRUST_PROXY: bool(true),
     RENDER_SECRET: optStr,

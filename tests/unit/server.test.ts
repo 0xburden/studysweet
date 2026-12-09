@@ -130,6 +130,8 @@ describe('pdf helpers', () => {
     expect(nativeChunkCount(103, 5 * MB, 100)).toBe(3);
     expect(nativeChunkCount(80, 40 * MB, 100)).toBe(2);
     expect(nativeChunkCount(2, 200 * MB, 100)).toBe(2);
+    expect(nativeChunkCount(200, 30 * MB, 100)).toBe(4);
+    expect(chunkRanges(200, 50)).toEqual([[1, 50], [51, 100], [101, 150], [151, 200]]);
   });
   it('rejects decks over the page limit before extracting text', async () => {
     await expect(inspectPdf('big.pdf', await makePdf(5), 3)).rejects.toMatchObject({ code: 'too_many_pages' });

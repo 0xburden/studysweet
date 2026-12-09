@@ -88,6 +88,20 @@ test.describe('study guide flow (mock LLM)', () => {
     }
   });
 
+  test('a 200-page deck goes through the chunk + merge path; 201 pages is rejected', async ({ request }) => {
+    const ip = freshIp();
+    const ok = await createJobViaApi(request, ip, [{ name: 'long.pdf', buffer: await lecturePdf('Long', 200) }]);
+    expect(ok.status()).toBe(202);
+    const job = await waitForJob(request, (await ok.json()).jobId);
+    expect(job.status).toBe('done');
+    expect(job.progress.lectures[0].pages).toBe(200);
+    // mock: 4 chunk calls + merge + 4 verify calls, 1000 input tokens each
+    expect(job.usage.inputTokens).toBe(9000);
+    const tooLong = await createJobViaApi(request, freshIp(), [{ name: 'huge.pdf', buffer: await lecturePdf('Huge', 201) }]);
+    expect(tooLong.status()).toBe(413);
+    expect((await tooLong.json()).error.message).toMatch(/201 pages; the limit is 200/);
+  });
+
   test('cancel stops a running job', async ({ request }) => {
     const ip = freshIp();
     const res = await createJobViaApi(request, ip, [
