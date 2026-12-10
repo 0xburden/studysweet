@@ -27,7 +27,7 @@ export function ThemeSwatches({
             data-testid={`theme-${t}`}
             className={`rounded-lg border-2 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
               selected ? 'border-brand-500 shadow-sm' : 'border-transparent hover:border-brand-200'
-            } ${compact ? 'p-1' : 'p-1.5'} bg-white`}
+            } ${compact ? 'p-1' : 'p-1.5'} bg-surface`}
           >
             <div data-theme={t} className="overflow-hidden rounded" style={{ background: 'var(--g-page)' }}>
               {compact ? (

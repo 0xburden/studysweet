@@ -19,7 +19,7 @@ export function Dropzone({ onFiles, disabled, hint }: { onFiles: (files: File[])
         onFiles(Array.from(e.dataTransfer.files));
       }}
       className={`flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-8 text-center transition ${
-        over ? 'border-brand-500 bg-brand-50' : 'border-brand-200 bg-white'
+        over ? 'border-brand-500 bg-brand-50' : 'border-brand-200 bg-surface'
       }`}
     >
       <p className="text-sm text-gray-700">Drop lecture PDFs here</p>

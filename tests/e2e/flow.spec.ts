@@ -14,6 +14,11 @@ test.describe('study guide flow (mock LLM)', () => {
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'Make a study guide' })).toBeVisible();
     await page.getByTestId('theme-dark').click();
+    // The whole site follows the chosen guide theme, and it survives a reload
+    await expect(page.locator('html')).toHaveAttribute('data-app-theme', 'dark');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-app-theme', 'dark');
+    await expect(page.getByTestId('theme-dark')).toHaveAttribute('aria-checked', 'true');
     await page.getByTestId('file-input').setInputFiles([
       { name: 'CKD.pdf', mimeType: 'application/pdf', buffer: await lecturePdf('CKD') },
       { name: 'Proteinuria.pdf', mimeType: 'application/pdf', buffer: await lecturePdf('Proteinuria') },
@@ -35,6 +40,7 @@ test.describe('study guide flow (mock LLM)', () => {
     // Theme switch recolors instantly
     await page.getByTestId('theme-pink').click();
     await expect(viewer.locator('.g-doc')).toHaveAttribute('data-theme', 'pink');
+    await expect(page.locator('html')).toHaveAttribute('data-app-theme', 'pink');
 
     // PDF download
     const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('download-pdf').click()]);

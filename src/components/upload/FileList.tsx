@@ -31,7 +31,7 @@ function Row({ item, index, count, onRemove, onMove }: {
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`flex items-center gap-2 rounded-lg border bg-white px-2 py-2 text-sm ${isDragging ? 'z-10 border-brand-500 shadow-md' : 'border-gray-200'}`}
+      className={`flex items-center gap-2 rounded-lg border bg-surface px-2 py-2 text-sm ${isDragging ? 'z-10 border-brand-500 shadow-md' : 'border-gray-200'}`}
       data-testid="file-row"
     >
       <button

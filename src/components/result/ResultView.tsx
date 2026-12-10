@@ -7,6 +7,7 @@ import { QuizRunner } from '@/components/quiz/QuizRunner';
 import { ThemeSwatches } from '@/components/upload/ThemeSwatches';
 import { downloadJobPdf, downloadSavedPdf, jsonFilename, saveBlob } from '@/lib/api';
 import { quizFilename, toQuizFile } from '@/lib/quizFile';
+import { setAppTheme, useAppTheme } from '@/lib/appTheme';
 import type { RenderConfig } from '@/lib/config';
 import type { Guide, GuideBundle } from '@/lib/guide-schema';
 import { NotesPanel } from './NotesPanel';
@@ -16,7 +17,10 @@ type Source = { kind: 'job'; id: string; expiresAt: number | null } | { kind: 's
 export function ResultView({ guides, source, initialRender }: { guides: Guide[]; source: Source; initialRender: RenderConfig }) {
   const [guideIndex, setGuideIndex] = useState(0);
   const [tab, setTab] = useState<'viewer' | 'quiz'>('viewer');
-  const [render, setRender] = useState<RenderConfig>(initialRender);
+  const [renderBase, setRender] = useState<RenderConfig>(initialRender);
+  // The guide theme is the site-wide theme: switching it recolors the app, the viewer, and the next PDF.
+  const theme = useAppTheme();
+  const render: RenderConfig = { ...renderBase, theme };
   const guide = guides[guideIndex];
 
   const pdf = useMutation({
@@ -54,8 +58,8 @@ export function ResultView({ guides, source, initialRender }: { guides: Guide[];
         </nav>
       ) : null}
 
-      <div className="sticky top-0 z-20 -mx-3 mb-4 flex flex-wrap items-center gap-2 border-b border-gray-200 bg-[#faf7f9]/95 px-3 py-2 backdrop-blur sm:-mx-4 sm:px-4">
-        <div role="tablist" className="inline-flex rounded-lg border border-gray-300 bg-white p-0.5">
+      <div className="sticky top-0 z-20 -mx-3 mb-4 flex flex-wrap items-center gap-2 border-b border-gray-200 bg-app-bg/95 px-3 py-2 backdrop-blur sm:-mx-4 sm:px-4">
+        <div role="tablist" className="inline-flex rounded-lg border border-gray-300 bg-surface p-0.5">
           {(['viewer', 'quiz'] as const).map((t) => (
             <button
               key={t}
@@ -70,12 +74,12 @@ export function ResultView({ guides, source, initialRender }: { guides: Guide[];
             </button>
           ))}
         </div>
-        <ThemeSwatches compact value={render.theme} onChange={(theme) => setRender({ ...render, theme })} />
+        <ThemeSwatches compact value={theme} onChange={setAppTheme} />
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={downloadQuiz}
-            className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+            className="rounded-lg border border-gray-300 bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
             data-testid="download-quiz"
             title="Just the practice questions, to reopen in quiz mode later"
           >
@@ -84,7 +88,7 @@ export function ResultView({ guides, source, initialRender }: { guides: Guide[];
           <button
             type="button"
             onClick={downloadJson}
-            className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+            className="rounded-lg border border-gray-300 bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
             data-testid="download-json"
           >
             Save .json
@@ -122,7 +126,7 @@ export function ResultView({ guides, source, initialRender }: { guides: Guide[];
             <label className="flex items-center gap-1">
               Density
               <select
-                className="rounded border border-gray-300 bg-white px-1 py-0.5"
+                className="rounded border border-gray-300 bg-surface px-1 py-0.5"
                 value={render.density}
                 onChange={(e) => setRender({ ...render, density: e.target.value as RenderConfig['density'] })}
               >
@@ -133,7 +137,7 @@ export function ResultView({ guides, source, initialRender }: { guides: Guide[];
             <label className="flex items-center gap-1">
               MCQ columns
               <select
-                className="rounded border border-gray-300 bg-white px-1 py-0.5"
+                className="rounded border border-gray-300 bg-surface px-1 py-0.5"
                 value={render.mcqColumns}
                 onChange={(e) => setRender({ ...render, mcqColumns: Number(e.target.value) === 1 ? 1 : 2 })}
               >

@@ -35,7 +35,7 @@ function Segmented<T extends string>({
   name: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={name} className="inline-flex rounded-md border border-gray-300 bg-white p-0.5">
+    <div role="radiogroup" aria-label={name} className="inline-flex rounded-md border border-gray-300 bg-surface p-0.5">
       {options.map((o) => (
         <button
           key={o.value}
@@ -52,7 +52,7 @@ function Segmented<T extends string>({
   );
 }
 
-const input = 'w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500';
+const input = 'w-full rounded-md border border-gray-300 bg-surface px-2 py-1.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500';
 
 /** Every generation option from the spec, collapsed by default with defaults pre-set. */
 export function ConfigPanel({
@@ -68,7 +68,7 @@ export function ConfigPanel({
 }) {
   const set = <K extends keyof GenerationConfig>(k: K, v: GenerationConfig[K]) => onChange({ ...config, [k]: v });
   return (
-    <details className="group rounded-xl border border-gray-200 bg-white" data-testid="options">
+    <details className="group rounded-xl border border-gray-200 bg-surface" data-testid="options">
       <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold text-gray-800">
         Options
         <span className="text-xs font-normal text-gray-500 group-open:hidden">defaults: one combined guide, quick depth, 15 MCQs per lecture</span>

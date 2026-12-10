@@ -65,13 +65,13 @@ export function QuizRunner({ guide }: { guide: QuizSource }) {
   });
 
   if (withMcqs.length === 0) {
-    return <p className="rounded-xl border border-gray-200 bg-white p-6 text-sm text-gray-600">This guide has no practice questions.</p>;
+    return <p className="rounded-xl border border-gray-200 bg-surface p-6 text-sm text-gray-600">This guide has no practice questions.</p>;
   }
 
   if (phase === 'setup') {
     const count = guide.lectures.reduce((n, l, i) => n + (scope.includes(i) ? l.mcqs.length : 0), 0);
     return (
-      <div className="mx-auto max-w-xl rounded-xl border border-gray-200 bg-white p-4 sm:p-6" data-testid="quiz-setup">
+      <div className="mx-auto max-w-xl rounded-xl border border-gray-200 bg-surface p-4 sm:p-6" data-testid="quiz-setup">
         <h2 className="text-lg font-bold text-gray-900">Quiz yourself</h2>
         {withMcqs.length > 1 ? (
           <fieldset className="mt-3">

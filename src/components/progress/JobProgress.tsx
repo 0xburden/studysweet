@@ -45,7 +45,7 @@ export function JobProgress({ job, onCancel, canceling }: { job: JobView; onCanc
   }, []);
   const start = job.startedAt ?? job.createdAt;
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-5" data-testid="job-progress">
+    <div className="rounded-xl border border-gray-200 bg-surface p-5" data-testid="job-progress">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-lg font-bold text-gray-900">{JOB_LABEL[job.status] ?? job.status}…</h1>

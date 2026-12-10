@@ -1,20 +1,92 @@
 @import 'tailwindcss';
 
+/*
+ * App chrome palette. The whole site follows the study-guide theme the user
+ * picked (pink / light / dark): <html data-app-theme> swaps these variables,
+ * and every Tailwind utility that uses them (bg-surface, text-gray-700,
+ * bg-brand-500, ...) re-themes with it. Set in src/lib/appTheme.ts.
+ */
 @theme {
   --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --color-app-bg: #faf7f9;
+  --color-app-fg: #1f1720;
+  --color-surface: #ffffff;
   --color-brand-50: #fff5f9;
   --color-brand-100: #fde7f1;
   --color-brand-200: #f7c6dc;
+  --color-brand-300: #f09cc2;
   --color-brand-500: #d63384;
   --color-brand-600: #c0276f;
   --color-brand-700: #8e1b55;
   --color-brand-900: #4a0e2c;
 }
 
+/* Light: neutral slate accent, mirrors the light guide theme. */
+html[data-app-theme='light'] {
+  --color-app-bg: #f6f7f9;
+  --color-app-fg: #111827;
+  --color-brand-50: #f9fafb;
+  --color-brand-100: #f1f3f5;
+  --color-brand-200: #d9dde3;
+  --color-brand-300: #b6bcc6;
+  --color-brand-500: #1f2937;
+  --color-brand-600: #111827;
+  --color-brand-700: #111827;
+  --color-brand-900: #030712;
+}
+
+/* Dark: indigo accent on near-black, mirrors the dark guide theme. */
+html[data-app-theme='dark'] {
+  color-scheme: dark;
+  --color-app-bg: #0f1115;
+  --color-app-fg: #e5e7eb;
+  --color-surface: #161a22;
+  --color-brand-50: #1a1c33;
+  --color-brand-100: #22254a;
+  --color-brand-200: #33377a;
+  --color-brand-300: #4b50a8;
+  --color-brand-500: #4f46e5;
+  --color-brand-600: #4338ca;
+  --color-brand-700: #a5b4fc;
+  --color-brand-900: #e0e7ff;
+  /* grays inverted: low numbers = dark fills, high numbers = light text */
+  --color-gray-50: #1a1f2b;
+  --color-gray-100: #212735;
+  --color-gray-200: #2e3442;
+  --color-gray-300: #3b4253;
+  --color-gray-400: #6b7385;
+  --color-gray-500: #9aa1ae;
+  --color-gray-600: #b6bcc6;
+  --color-gray-700: #cfd3da;
+  --color-gray-800: #e3e6ea;
+  --color-gray-900: #f3f4f6;
+  /* status colors: dark tints + light text */
+  --color-red-50: #2a1416;
+  --color-red-100: #3b1a1d;
+  --color-red-500: #ef4444;
+  --color-red-700: #fca5a5;
+  --color-red-900: #fecaca;
+  --color-green-50: #0f2a1c;
+  --color-green-500: #22c55e;
+  --color-green-800: #86efac;
+  --color-green-900: #bbf7d0;
+  --color-amber-50: #261f0d;
+  --color-amber-100: #3a2f10;
+  --color-amber-200: #5a4818;
+  --color-amber-900: #fcd34d;
+  --color-sky-100: #0c2a3d;
+  --color-sky-900: #7dd3fc;
+  --color-violet-100: #2a1f4a;
+  --color-violet-900: #c4b5fd;
+}
+
 @media screen {
   body {
-    background: #faf7f9;
-    color: #1f1720;
+    background: var(--color-app-bg);
+    color: var(--color-app-fg);
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
   }
 }
 

@@ -24,7 +24,7 @@ export function QuestionCard({
   const answered = picked !== null;
   const correct = picked === item.mcq.answer;
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6" data-testid="question-card">
+    <div className="rounded-xl border border-gray-200 bg-surface p-4 sm:p-6" data-testid="question-card">
       <div className="mb-2 flex items-center justify-between text-xs text-gray-500">
         <span>
           Question {position} of {total}

@@ -12,6 +12,7 @@ import {
   type GenerationConfig,
   type RenderConfig,
 } from '@/lib/config';
+import { setAppTheme, useAppTheme } from '@/lib/appTheme';
 import { parseOpenedFile, setSavedQuiz } from '@/lib/quizFile';
 import { setSavedGuide } from '@/lib/savedGuide';
 import { ConfigPanel } from './ConfigPanel';
@@ -30,7 +31,10 @@ export function HomeClient() {
   const router = useRouter();
   const [items, setItems] = useState<UploadItem[]>([]);
   const [config, setConfig] = useState<GenerationConfig>(DEFAULT_GENERATION_CONFIG);
-  const [render, setRender] = useState<RenderConfig>(DEFAULT_RENDER_CONFIG);
+  const [renderBase, setRender] = useState<RenderConfig>(DEFAULT_RENDER_CONFIG);
+  // The guide theme is the site-wide theme (picking it recolors the whole app).
+  const theme = useAppTheme();
+  const render: RenderConfig = { ...renderBase, theme };
   const [fileError, setFileError] = useState<string | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
   const importInput = useRef<HTMLInputElement>(null);
@@ -100,14 +104,14 @@ export function HomeClient() {
           </Link>
         </div>
       ) : limits.data?.otherJobInProgress ? (
-        <div className="mt-4 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-600">
+        <div className="mt-4 rounded-lg border border-gray-200 bg-surface px-3 py-2 text-sm text-gray-600">
           Someone on your network is generating a guide right now; you can start yours when it finishes.
         </div>
       ) : null}
 
       <section className="mt-6">
         <h2 className="mb-2 text-sm font-semibold text-gray-800">1. Pick a theme</h2>
-        <ThemeSwatches value={render.theme} onChange={(theme) => setRender({ ...render, theme })} />
+        <ThemeSwatches value={theme} onChange={setAppTheme} />
       </section>
 
       <section className="mt-6">

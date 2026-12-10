@@ -20,9 +20,9 @@ export function ScoreSummary({
 }) {
   const pct = total ? Math.round((correct / total) * 100) : 0;
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6" data-testid="score-summary">
+    <div className="rounded-xl border border-gray-200 bg-surface p-4 sm:p-6" data-testid="score-summary">
       <h2 className="text-lg font-bold text-gray-900">
-        {correct} / {total} correct <span className="text-brand-600">({pct}%)</span>
+        {correct} / {total} correct <span className="text-brand-700">({pct}%)</span>
       </h2>
       {perLecture.length > 1 ? (
         <ul className="mt-3 grid gap-1 text-sm sm:grid-cols-2">

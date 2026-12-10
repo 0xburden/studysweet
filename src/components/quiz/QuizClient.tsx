@@ -74,7 +74,7 @@ export function QuizClient() {
             void open(e.dataTransfer.files[0]);
           }}
           className={`mt-6 flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-10 text-center ${
-            over ? 'border-brand-500 bg-brand-50' : 'border-brand-200 bg-white'
+            over ? 'border-brand-500 bg-brand-50' : 'border-brand-200 bg-surface'
           }`}
         >
           <p className="text-sm text-gray-700">Drop a quiz file here</p>
@@ -119,7 +119,7 @@ export function QuizClient() {
         <button
           type="button"
           onClick={() => input.current?.click()}
-          className="shrink-0 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+          className="shrink-0 rounded-lg border border-gray-300 bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
         >
           Open another
         </button>
