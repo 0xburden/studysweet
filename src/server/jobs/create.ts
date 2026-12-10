@@ -128,7 +128,7 @@ async function createJobGuarded(request: Request, ip: string, ownerHash: string)
     return apiError(
       429,
       'spend_cap',
-      `This study guide would cost about $${estimateUsd.toFixed(2)}, which is more than the $${spendRemaining().toFixed(2)} left in today's budget. Try fewer or shorter PDFs, turn off the verify pass, or try again tomorrow (UTC).`,
+      "This study guide is larger than what's left of today's generation budget. Try fewer or shorter PDFs, turn off the verify pass, or try again tomorrow (UTC).",
     );
   }
 
@@ -141,7 +141,7 @@ async function createJobGuarded(request: Request, ip: string, ownerHash: string)
     return apiError(429, 'rate_limited', `You've reached the limit of ${e.JOBS_PER_IP_PER_HOUR} study guides per hour. Try again in ${minutesText(rate2.retryAfterMs)}.`);
   }
   if (estimateUsd > spendRemaining()) {
-    return apiError(429, 'spend_cap', `Today's budget is nearly used up (about $${spendRemaining().toFixed(2)} left). Try again tomorrow (UTC).`);
+    return apiError(429, 'spend_cap', "Today's generation budget is nearly used up. Try again tomorrow (UTC).");
   }
 
   const job = createJob({

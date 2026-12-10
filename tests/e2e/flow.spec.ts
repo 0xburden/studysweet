@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { createJobViaApi, freshIp, lecturePdf, waitForJob } from './helpers';
 
@@ -39,7 +40,6 @@ test.describe('study guide flow (mock LLM)', () => {
     const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('download-pdf').click()]);
     expect(download.suggestedFilename()).toMatch(/Study Guide\.pdf$/);
     const pdfPath = await download.path();
-    const fs = await import('node:fs');
     expect(fs.readFileSync(pdfPath).subarray(0, 5).toString()).toBe('%PDF-');
 
     // Quiz
@@ -50,6 +50,34 @@ test.describe('study guide flow (mock LLM)', () => {
     await expect(page.getByTestId('feedback')).toBeVisible();
     await page.keyboard.press('Enter');
     await expect(page.getByText('Question 2 of 30')).toBeVisible();
+
+    // Costs are never shown in the UI
+    await expect(page.getByText(/\$\d/)).toHaveCount(0);
+
+    // Export the quiz and reopen it on the standalone quiz page
+    const [quizDl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('download-quiz').click()]);
+    expect(quizDl.suggestedFilename()).toMatch(/Quiz\.quiz\.json$/);
+    const quizPath = await quizDl.path();
+    const quizJson = JSON.parse(fs.readFileSync(quizPath, 'utf8'));
+    expect(quizJson.kind).toBe('studysweet-quiz');
+    expect(quizJson.lectures).toHaveLength(2);
+    const ctxQ = await browser.newContext({ extraHTTPHeaders: { 'X-Forwarded-For': freshIp() } });
+    const pq = await ctxQ.newPage();
+    await pq.goto('/');
+    await pq.getByTestId('import-input').setInputFiles(quizPath);
+    await pq.waitForURL(/\/quiz$/);
+    await expect(pq.getByTestId('quiz-title')).toBeVisible();
+    await pq.getByTestId('start-quiz').click();
+    await pq.keyboard.press('a');
+    await expect(pq.getByTestId('feedback')).toBeVisible();
+    // Reload keeps the quiz (session storage)
+    await pq.reload();
+    await expect(pq.getByTestId('quiz-page')).toBeVisible();
+    // The quiz page can also open files directly
+    await pq.goto('/quiz');
+    await pq.getByTestId('quiz-file-input').setInputFiles(quizPath);
+    await expect(pq.getByTestId('quiz-setup')).toBeVisible();
+    await ctxQ.close();
 
     // Save .json and reopen it in a fresh context
     const [jsonDl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('download-json').click()]);
@@ -170,6 +198,13 @@ test.describe('guards and errors', () => {
     expect((await stranger.get(`/api/jobs/${jobId}`)).status()).toBe(200);
     await stranger.dispose();
     await waitForJob(request, jobId);
+  });
+
+  test('quiz page without a file shows the picker and rejects bad files', async ({ page }) => {
+    await page.goto('/quiz');
+    await expect(page.getByRole('heading', { name: 'Take a quiz' })).toBeVisible();
+    await page.getByTestId('quiz-file-input').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') });
+    await expect(page.getByText('not a study guide or quiz saved from this app')).toBeVisible();
   });
 
   test('expired job shows a friendly page', async ({ page }) => {

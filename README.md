@@ -10,6 +10,8 @@ Turn 1 to many lecture PDFs into a compact, themed, exam-ready study guide:
 
 You can view the guide in the browser, download it as a PDF (pink, light, or dark theme), quiz yourself on the MCQs, or save it as `.json` and reopen it later.
 
+**Export quiz** saves just the practice questions (letters and rationales included) as a small `.quiz.json` file. You can reopen it at `/quiz`, or from "Open a saved guide or quiz" on the home page. It runs entirely in the browser, with no server state and no AI cost. The `/quiz` page also accepts a saved guide `.json` and quizzes on its MCQs.
+
 Stack: Next.js (App Router) + React + TypeScript, Tailwind CSS v4, TanStack Query, the Vercel AI SDK (Anthropic by default; OpenAI and OpenAI-compatible adapters included), and Playwright/Chromium for PDF rendering. No database and no auth. The server is **stateless**: jobs live in memory and expire.
 
 ## Quick start (no API key needed)

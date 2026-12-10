@@ -42,7 +42,7 @@ export function JobClient({ id, initialRender }: { id: string; initialRender: Re
   }
   const job = q.data;
   if (job.status === 'done' && job.guides) {
-    return <ResultView guides={job.guides} source={{ kind: 'job', id, expiresAt: job.expiresAt, usage: job.usage }} initialRender={initialRender} />;
+    return <ResultView guides={job.guides} source={{ kind: 'job', id, expiresAt: job.expiresAt }} initialRender={initialRender} />;
   }
   if (job.status === 'error' || job.status === 'canceled') {
     return (

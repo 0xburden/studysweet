@@ -11,7 +11,14 @@ export default function AppLayout({ children }: LayoutProps<'/'>) {
               <span aria-hidden className="inline-block h-5 w-5 rounded bg-brand-500" />
               StudySweet
             </Link>
-            <span className="hidden text-xs text-gray-500 sm:block">Lecture PDFs → exam-ready study guide</span>
+            <nav className="flex items-center gap-4 text-sm">
+              <Link href="/" className="text-gray-600 hover:text-brand-700">
+                New guide
+              </Link>
+              <Link href="/quiz" className="text-gray-600 hover:text-brand-700" data-testid="nav-quiz">
+                Quiz
+              </Link>
+            </nav>
           </div>
         </header>
         <main>{children}</main>

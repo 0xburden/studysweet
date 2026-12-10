@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { Guide, Letter } from '@/lib/guide-schema';
+import type { Letter } from '@/lib/guide-schema';
+import type { QuizSource } from '@/lib/quizFile';
 import { buildQuiz, keyToLetter, scoreQuiz, type QuizAnswer, type QuizItem } from '@/lib/quiz';
 import { QuestionCard } from './QuestionCard';
 import { ScoreSummary } from './ScoreSummary';
@@ -9,7 +10,7 @@ import { ScoreSummary } from './ScoreSummary';
 type Phase = 'setup' | 'running' | 'done';
 
 /** Client-only quiz over the guide's MCQs (server-assigned letters). */
-export function QuizRunner({ guide }: { guide: Guide }) {
+export function QuizRunner({ guide }: { guide: QuizSource }) {
   const withMcqs = guide.lectures.map((l, i) => ({ i, l })).filter(({ l }) => l.mcqs.length > 0);
   const [phase, setPhase] = useState<Phase>('setup');
   const [scope, setScope] = useState<number[]>(withMcqs.map(({ i }) => i));

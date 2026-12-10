@@ -1,11 +1,12 @@
-import type { Guide, Letter, Mcq } from './guide-schema';
+import type { Letter, Mcq } from './guide-schema';
+import type { QuizSource } from './quizFile';
 import { LETTERS } from './guide-schema';
 import { mulberry32, shuffleInPlace } from './shuffle';
 
 export type QuizItem = { key: string; lectureIndex: number; lecture: string; number: number; mcq: Mcq };
 export type QuizAnswer = { key: string; picked: Letter; correct: boolean };
 
-export function buildQuiz(guide: Guide, opts: { lectures: number[]; shuffle: boolean; only?: Set<string>; seed?: number }): QuizItem[] {
+export function buildQuiz(guide: QuizSource, opts: { lectures: number[]; shuffle: boolean; only?: Set<string>; seed?: number }): QuizItem[] {
   const items: QuizItem[] = [];
   guide.lectures.forEach((l, li) => {
     if (!opts.lectures.includes(li)) return;

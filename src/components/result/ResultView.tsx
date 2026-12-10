@@ -5,12 +5,13 @@ import { useState } from 'react';
 import { GuideDocument } from '@/components/guide/GuideDocument';
 import { QuizRunner } from '@/components/quiz/QuizRunner';
 import { ThemeSwatches } from '@/components/upload/ThemeSwatches';
-import { downloadJobPdf, downloadSavedPdf, jsonFilename, saveBlob, type JobView } from '@/lib/api';
+import { downloadJobPdf, downloadSavedPdf, jsonFilename, saveBlob } from '@/lib/api';
+import { quizFilename, toQuizFile } from '@/lib/quizFile';
 import type { RenderConfig } from '@/lib/config';
 import type { Guide, GuideBundle } from '@/lib/guide-schema';
 import { NotesPanel } from './NotesPanel';
 
-type Source = { kind: 'job'; id: string; expiresAt: number | null; usage: JobView['usage'] } | { kind: 'saved' };
+type Source = { kind: 'job'; id: string; expiresAt: number | null } | { kind: 'saved' };
 
 export function ResultView({ guides, source, initialRender }: { guides: Guide[]; source: Source; initialRender: RenderConfig }) {
   const [guideIndex, setGuideIndex] = useState(0);
@@ -22,6 +23,11 @@ export function ResultView({ guides, source, initialRender }: { guides: Guide[];
     mutationFn: () =>
       source.kind === 'job' ? downloadJobPdf(source.id, guideIndex, render) : downloadSavedPdf(guides, guideIndex, render),
   });
+
+  const downloadQuiz = () => {
+    const quiz = toQuizFile(guide);
+    saveBlob(new Blob([JSON.stringify(quiz, null, 2)], { type: 'application/json' }), quizFilename(guide.shortTitle));
+  };
 
   const downloadJson = () => {
     const bundle: GuideBundle = { version: 1, guides };
@@ -68,6 +74,15 @@ export function ResultView({ guides, source, initialRender }: { guides: Guide[];
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={downloadQuiz}
+            className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+            data-testid="download-quiz"
+            title="Just the practice questions, to reopen in quiz mode later"
+          >
+            Export quiz
+          </button>
+          <button
+            type="button"
             onClick={downloadJson}
             className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
             data-testid="download-json"
@@ -95,7 +110,6 @@ export function ResultView({ guides, source, initialRender }: { guides: Guide[];
         <p className="mb-3 text-xs text-gray-500">
           Kept on the server for about 2 hours{source.expiresAt ? ` (until ${new Date(source.expiresAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })})` : ''}{' '}
           and lost if it restarts. Download the PDF or save the .json to keep it.
-          {source.usage.costUsd > 0 ? ` AI cost: $${source.usage.costUsd.toFixed(2)}.` : ''}
         </p>
       ) : (
         <p className="mb-3 text-xs text-gray-500">Opened from a saved .json file.</p>

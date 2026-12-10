@@ -12,7 +12,8 @@ import {
   type GenerationConfig,
   type RenderConfig,
 } from '@/lib/config';
-import { parseSavedGuide, setSavedGuide } from '@/lib/savedGuide';
+import { parseOpenedFile, setSavedQuiz } from '@/lib/quizFile';
+import { setSavedGuide } from '@/lib/savedGuide';
 import { ConfigPanel } from './ConfigPanel';
 import { Dropzone } from './Dropzone';
 import { FileList, type UploadItem } from './FileList';
@@ -70,8 +71,13 @@ export function HomeClient() {
   const openSaved = async (file: File) => {
     setImportError(null);
     try {
-      const bundle = parseSavedGuide(await file.text());
-      setSavedGuide(bundle);
+      const opened = parseOpenedFile(await file.text());
+      if (opened.kind === 'quiz') {
+        setSavedQuiz(opened.quiz);
+        router.push('/quiz');
+        return;
+      }
+      setSavedGuide(opened.bundle);
       router.push(`/saved?${renderConfigToSearchParams(render)}`);
     } catch (e) {
       setImportError((e as Error).message);
@@ -152,7 +158,7 @@ export function HomeClient() {
 
       <section className="mt-8 border-t border-gray-200 pt-4">
         <button type="button" onClick={() => importInput.current?.click()} className="text-sm font-medium text-brand-700 underline">
-          Open a saved guide (.json)
+          Open a saved guide or quiz (.json)
         </button>
         <input
           ref={importInput}
@@ -167,7 +173,13 @@ export function HomeClient() {
           }}
         />
         {importError ? <p className="mt-1 text-sm text-red-700" role="alert">{importError}</p> : null}
-        <p className="mt-1 text-xs text-gray-500">Reopen a guide you downloaded earlier: view it, quiz yourself, or print it again. No AI cost.</p>
+        <p className="mt-1 text-xs text-gray-500">
+          Reopen a guide you saved earlier (view, quiz, or print it again), or an exported quiz. Or go straight to{' '}
+          <Link href="/quiz" className="text-brand-700 underline">
+            quiz mode
+          </Link>
+          .
+        </p>
       </section>
     </div>
   );
