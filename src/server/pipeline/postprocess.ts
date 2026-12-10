@@ -1,6 +1,6 @@
 import type { GenerationConfig } from '@/lib/config';
 import type { LectureDraft, LectureSection, McqDraft, Note, Table } from '@/lib/guide-schema';
-import { stripHtml } from '@/lib/richtext';
+import { richToPlain, stripHtml } from '@/lib/richtext';
 import { assignBalancedLetters } from '@/lib/shuffle';
 
 /** Replace em dashes: " — " between clauses → "; ", bare "—" → ", ". */
@@ -140,13 +140,16 @@ export function postprocessLecture(
   }));
 
   // Coverage: only meaningful when there are at least as many MCQs as objectives.
-  if (d.objectivesKind === 'objectives' && mcqs.length >= objectives.length && mcqs.length > 0) {
+  const quizMode = cfg.output === 'quiz';
+  if ((quizMode || d.objectivesKind === 'objectives') && mcqs.length >= objectives.length && mcqs.length > 0) {
     const covered = new Set(mcqs.map((q) => q.objectiveRef).filter((r) => r !== null));
     const missing = objectives.map((_, i) => i).filter((i) => !covered.has(i));
     if (missing.length > 0 && covered.size > 0) {
+      const kind = d.objectivesKind === 'objectives' ? 'objective' : 'topic';
+      const list = missing.map((i) => `${i + 1}. ${richToPlain(objectives[i].objective)}`).join('; ');
       notes.push({
         type: 'coverage',
-        text: `No practice MCQ targets objective${missing.length > 1 ? 's' : ''} ${missing.map((i) => i + 1).join(', ')}.`,
+        text: `No practice question covers ${missing.length > 1 ? `these ${kind}s` : `this ${kind}`}: ${list}.`,
       });
     }
   }

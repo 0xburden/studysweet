@@ -24,6 +24,18 @@ describe('quiz file', () => {
     expect(opened.kind).toBe('quiz');
     if (opened.kind === 'quiz') expect(buildQuiz(opened.quiz, { lectures: [0], shuffle: false })).toHaveLength(3);
   });
+  it('carries notes (discrepancies, coverage gaps) into the export', () => {
+    const g = guide('CKD', [lecture('CKD', 2)]);
+    g.lectures[0].notes = [{ type: 'coverage', text: 'gap' }];
+    g.notes = [{ type: 'discrepancy', text: 'cross-lecture' }];
+    const q = toQuizFile(g);
+    expect(q.lectures[0].notes).toEqual([{ type: 'coverage', text: 'gap' }]);
+    expect(q.notes).toHaveLength(1);
+    // older exports without notes still open
+    const legacy = { ...q, notes: undefined, lectures: q.lectures.map(({ notes: _n, ...l }) => l) };
+    const opened = parseOpenedFile(JSON.stringify(legacy));
+    expect(opened.kind === 'quiz' && opened.quiz.lectures[0].notes).toEqual([]);
+  });
   it('merges several guides into one quiz', () => {
     const q = quizFromGuides([guide('A', [lecture('A', 2)]), guide('B', [lecture('B', 1)])]);
     expect(q.lectures).toHaveLength(2);

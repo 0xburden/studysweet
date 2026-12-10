@@ -12,15 +12,17 @@ export function creditFromLecturer(lecturer: string | null): string {
 }
 
 /** A single-lecture guide: title/subtitle come from the lecture itself; no combine call. */
+const suffix = (cfg: GenerationConfig) => (cfg.output === 'quiz' ? 'Practice Quiz' : 'Exam Study Guide');
+
 export function buildSingleGuide(lec: LectureSection, cfg: GenerationConfig, model: string): Guide {
   const parts = [
     cfg.courseLabel,
     lec.lecturer,
     '1 lecture',
-    `${lec.mcqs.length} MCQs${lec.rapidReview.length ? ' + rapid review' : ''}`,
+    `${lec.mcqs.length} ${cfg.output === 'quiz' ? 'questions' : 'MCQs'}${lec.rapidReview.length ? ' + rapid review' : ''}`,
   ].filter(Boolean);
   return {
-    title: `${lec.title}: Exam Study Guide`,
+    title: `${lec.title}: ${suffix(cfg)}`,
     shortTitle: lec.title,
     subtitle: parts.join(' | '),
     sourceCredit: creditFromLecturer(lec.lecturer),
@@ -41,9 +43,9 @@ export function fallbackCombine(lectures: LectureSection[], cfg: GenerationConfi
   const mcqTotal = lectures.reduce((n, l) => n + l.mcqs.length, 0);
   const lecturers = [...new Set(lectures.map((l) => creditFromLecturer(l.lecturer)).filter((c) => c !== 'the'))];
   return {
-    title: `${topic}: Exam Study Guide`,
+    title: `${topic}: ${suffix(cfg)}`,
     shortTitle: topic,
-    subtitle: [cfg.courseLabel, `${lectures.length} lectures: ${names.join(' → ')}`, `${mcqTotal} MCQs`]
+    subtitle: [cfg.courseLabel, `${lectures.length} lectures: ${names.join(' → ')}`, `${mcqTotal} ${cfg.output === 'quiz' ? 'questions' : 'MCQs'}`]
       .filter(Boolean)
       .join(' | '),
     sourceCredit: lecturers.join(' and ') || 'the',

@@ -8,14 +8,16 @@ export function McqGrid({
   heading,
   answerKeyHeading,
   includeAnswerKey,
+  breakBefore = true,
 }: {
   mcqs: Mcq[];
   heading: string;
   answerKeyHeading: string;
   includeAnswerKey: boolean;
+  breakBefore?: boolean;
 }) {
   return (
-    <section className="g-break">
+    <section className={breakBefore ? 'g-break' : undefined}>
       <h2>{heading}</h2>
       <div className="g-mcqs">
         {mcqs.map((q, i) => (

@@ -16,7 +16,10 @@ type Source = { kind: 'job'; id: string; expiresAt: number | null } | { kind: 's
 
 export function ResultView({ guides, source, initialRender }: { guides: Guide[]; source: Source; initialRender: RenderConfig }) {
   const [guideIndex, setGuideIndex] = useState(0);
-  const [tab, setTab] = useState<'viewer' | 'quiz'>('viewer');
+  // Quiz-only results open on the quiz; the "viewer" tab is then the printable question sheet.
+  const quizOnly = guides[0]?.config.output === 'quiz';
+  const [tab, setTab] = useState<'viewer' | 'quiz'>(quizOnly ? 'quiz' : 'viewer');
+  const tabs = quizOnly ? (['quiz', 'viewer'] as const) : (['viewer', 'quiz'] as const);
   const [renderBase, setRender] = useState<RenderConfig>(initialRender);
   // The guide theme is the site-wide theme: switching it recolors the app, the viewer, and the next PDF.
   const theme = useAppTheme();
@@ -60,7 +63,7 @@ export function ResultView({ guides, source, initialRender }: { guides: Guide[];
 
       <div className="sticky top-0 z-20 -mx-3 mb-4 flex flex-wrap items-center gap-2 border-b border-gray-200 bg-app-bg/95 px-3 py-2 backdrop-blur sm:-mx-4 sm:px-4">
         <div role="tablist" className="inline-flex rounded-lg border border-gray-300 bg-surface p-0.5">
-          {(['viewer', 'quiz'] as const).map((t) => (
+          {tabs.map((t) => (
             <button
               key={t}
               type="button"
@@ -70,7 +73,7 @@ export function ResultView({ guides, source, initialRender }: { guides: Guide[];
               onClick={() => setTab(t)}
               className={`rounded-md px-3 py-1 text-sm font-medium ${tab === t ? 'bg-brand-500 text-white' : 'text-gray-700 hover:bg-gray-100'}`}
             >
-              {t === 'viewer' ? 'Viewer' : 'Quiz'}
+              {t === 'quiz' ? 'Quiz' : quizOnly ? 'Print view' : 'Viewer'}
             </button>
           ))}
         </div>
@@ -85,7 +88,8 @@ export function ResultView({ guides, source, initialRender }: { guides: Guide[];
           >
             Export quiz
           </button>
-          <button
+          {quizOnly ? null : (
+            <button
             type="button"
             onClick={downloadJson}
             className="rounded-lg border border-gray-300 bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
@@ -93,6 +97,7 @@ export function ResultView({ guides, source, initialRender }: { guides: Guide[];
           >
             Save .json
           </button>
+          )}
           <button
             type="button"
             onClick={() => pdf.mutate()}

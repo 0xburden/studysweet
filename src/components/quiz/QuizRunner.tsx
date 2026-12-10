@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import type { Letter } from '@/lib/guide-schema';
-import type { QuizSource } from '@/lib/quizFile';
+import { quizNotes, type QuizSource } from '@/lib/quizFile';
+import { QuizNotes } from './QuizNotes';
 import { buildQuiz, keyToLetter, scoreQuiz, type QuizAnswer, type QuizItem } from '@/lib/quiz';
 import { QuestionCard } from './QuestionCard';
 import { ScoreSummary } from './ScoreSummary';
@@ -12,6 +13,7 @@ type Phase = 'setup' | 'running' | 'done';
 /** Client-only quiz over the guide's MCQs (server-assigned letters). */
 export function QuizRunner({ guide }: { guide: QuizSource }) {
   const withMcqs = guide.lectures.map((l, i) => ({ i, l })).filter(({ l }) => l.mcqs.length > 0);
+  const notes = quizNotes(guide);
   const [phase, setPhase] = useState<Phase>('setup');
   const [scope, setScope] = useState<number[]>(withMcqs.map(({ i }) => i));
   const [shuffle, setShuffle] = useState(true);
@@ -104,6 +106,11 @@ export function QuizRunner({ guide }: { guide: QuizSource }) {
         >
           Start ({count} questions)
         </button>
+        <QuizNotes
+          notes={notes}
+          defaultOpen={false}
+          intro="Where the slides disagree, had a typo, were unreadable, or a topic has no question. Worth a look before you start: these can change which answer is right."
+        />
       </div>
     );
   }
@@ -116,6 +123,10 @@ export function QuizRunner({ guide }: { guide: QuizSource }) {
           {...s}
           onRetryMissed={() => start(new Set(s.missed.map((m) => m.key)))}
           onRestart={() => setPhase('setup')}
+        />
+        <QuizNotes
+          notes={notes}
+          intro="Check missed questions against these: slide discrepancies, corrections, and topics the quiz doesn't cover."
         />
       </div>
     );

@@ -102,3 +102,47 @@ describe('model limits', () => {
     expect(anthropicPdfPageLimit('claude-sonnet-5-5')).toBe(100);
   });
 });
+
+describe('quiz-only mode', () => {
+  const cfg = GenerationConfigSchema.parse({ output: 'quiz', mcqsPerLecture: 40 });
+
+  it('allows up to 60 questions for quizzes but 30 for guides', () => {
+    expect(GenerationConfigSchema.safeParse({ output: 'quiz', mcqsPerLecture: 60 }).success).toBe(true);
+    expect(GenerationConfigSchema.safeParse({ output: 'quiz', mcqsPerLecture: 61 }).success).toBe(false);
+    expect(GenerationConfigSchema.safeParse({ output: 'guide', mcqsPerLecture: 31 }).success).toBe(false);
+    expect(GenerationConfigSchema.safeParse({ output: 'quiz', mcqsPerLecture: 0 }).success).toBe(false);
+  });
+
+  it('generates questions only, and writes them in two batches if the output limit is hit', async () => {
+    const calls: Array<{ task: LlmTask; text: string }> = [];
+    let first = true;
+    const adapter: LlmAdapter = {
+      id: 'mock',
+      model: 'fake',
+      capabilities: { nativePdf: true, images: true, maxPdfPagesPerCall: 100 },
+      async generate<T>(args: GenerateArgs<T>) {
+        const text = args.parts.filter((p) => p.type === 'text').map((p) => (p as { text: string }).text).join('\n');
+        calls.push({ task: args.task, text });
+        const usage = { inputTokens: 10, outputTokens: 5 };
+        if (args.task === 'lecture' && first) {
+          first = false;
+          throw new LlmError('too long', false, usage, 'length');
+        }
+        if (args.task === 'verify') return { output: VerifyResultSchema.parse({ patches: [], notes: [] }) as T, usage, model: 'fake' };
+        const n = Number(/exactly (\d+) MCQs|Write (\d+) MORE/.exec(text)?.slice(1).find(Boolean) ?? 0);
+        const mcqs = Array.from({ length: n }, (_, i) => ({ ...lecture.mcqs[i % lecture.mcqs.length], stem: `${args.task} q${i}` }));
+        const out = { title: 'CKD', shortTitle: 'CKD', lecturer: null, objectivesKind: 'objectives', objectives: [{ objective: 'Stage CKD' }], mcqs, notes: [] };
+        return { output: out as T, usage, model: 'fake' };
+      },
+    };
+    const draft = await runLecture({ adapter, cfg, file: await jobFile(), lectureIndex: 0, lectureCount: 1, cacheKeyBase: 'j:0', signal: new AbortController().signal, hooks: hooks() });
+    expect(calls.map((c) => c.task)).toEqual(['lecture', 'lecture', 'lectureMcqs', 'verify']);
+    expect(calls[0].text).toMatch(/QUIZ-ONLY/);
+    expect(calls[1].text).toMatch(/exactly 20 MCQs/);
+    expect(calls[2].text).toMatch(/Write 20 MORE/);
+    expect(calls[2].text).toContain('lecture q0'); // second batch sees the first batch's stems
+    expect(draft.mcqs).toHaveLength(40);
+    expect(draft.pearls).toEqual([]);
+    expect(draft.objectives[0]).toEqual({ objective: 'Stage CKD', answer: '' });
+  });
+});

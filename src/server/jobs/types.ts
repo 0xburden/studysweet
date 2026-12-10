@@ -57,4 +57,6 @@ export type JobView = {
   guides: Guide[] | null;
   error: string | null;
   expiresAt: number | null;
+  /** 'guide' or 'quiz' (quiz-only mode). */
+  output: 'guide' | 'quiz';
 };

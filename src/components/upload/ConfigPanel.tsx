@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import type { GenerationConfig, RenderConfig } from '@/lib/config';
+import { MCQ_CAP, type GenerationConfig, type RenderConfig } from '@/lib/config';
 
 type SectionKey = Exclude<keyof GenerationConfig['sections'], 'objectives'>;
 const SECTION_LABELS: Record<SectionKey, string> = {
@@ -67,15 +67,21 @@ export function ConfigPanel({
   onRenderChange: (r: RenderConfig) => void;
 }) {
   const set = <K extends keyof GenerationConfig>(k: K, v: GenerationConfig[K]) => onChange({ ...config, [k]: v });
+  const quiz = config.output === 'quiz';
+  const cap = MCQ_CAP[config.output];
+  const min = quiz ? 1 : 0;
+  const noun = quiz ? 'quiz' : 'guide';
   return (
     <details className="group rounded-xl border border-gray-200 bg-surface" data-testid="options">
       <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold text-gray-800">
         Options
-        <span className="text-xs font-normal text-gray-500 group-open:hidden">defaults: one combined guide, quick depth, 15 MCQs per lecture</span>
+        <span className="text-xs font-normal text-gray-500 group-open:hidden">
+          {quiz ? 'defaults: one combined quiz, 15 questions per lecture' : 'defaults: one combined guide, quick depth, 15 MCQs per lecture'}
+        </span>
         <span className="hidden text-gray-400 group-open:inline">▲</span>
       </summary>
       <div className="grid gap-4 border-t border-gray-100 px-4 py-4 sm:grid-cols-2">
-        <Field label="Guides" hint="With several PDFs: one combined guide, or one guide per PDF.">
+        <Field label={quiz ? 'Quizzes' : 'Guides'} hint={`With several PDFs: one combined ${noun}, or one ${noun} per PDF.`}>
           <Segmented
             name="Mode"
             value={config.mode}
@@ -86,6 +92,7 @@ export function ConfigPanel({
             ]}
           />
         </Field>
+        {quiz ? null : (
         <Field label="Depth" hint="Quick ≈ 2–3 pages per lecture; deep ≈ 5–8.">
           <Segmented
             name="Depth"
@@ -98,14 +105,16 @@ export function ConfigPanel({
             ]}
           />
         </Field>
-        <Field label="MCQs per lecture" hint="0 to 30.">
+        )}
+        <Field label={quiz ? 'Questions per lecture' : 'MCQs per lecture'} hint={`${min} to ${cap}.`}>
           <input
             type="number"
-            min={0}
-            max={30}
+            min={min}
+            max={cap}
             className={input}
+            data-testid="mcq-count"
             value={config.mcqsPerLecture}
-            onChange={(e) => set('mcqsPerLecture', Math.max(0, Math.min(30, Math.round(Number(e.target.value) || 0))))}
+            onChange={(e) => set('mcqsPerLecture', Math.max(min, Math.min(cap, Math.round(Number(e.target.value) || 0))))}
           />
         </Field>
         <Field label="Density" hint="Compact matches the hand-made guides. Can change after generating.">
@@ -134,6 +143,7 @@ export function ConfigPanel({
             onChange={(e) => set('courseLabel', e.target.value.trim() ? e.target.value : undefined)}
           />
         </Field>
+        {quiz ? null : (
         <fieldset className="space-y-1.5">
           <legend className="text-xs font-semibold text-gray-700">Sections</legend>
           <label className="flex items-center gap-2 text-sm text-gray-500">
@@ -151,11 +161,12 @@ export function ConfigPanel({
             </label>
           ))}
         </fieldset>
+        )}
         <fieldset className="space-y-1.5">
           <legend className="text-xs font-semibold text-gray-700">Quality</legend>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" className="accent-brand-500" checked={config.verifyPass} onChange={(e) => set('verifyPass', e.target.checked)} />
-            Verify pass (second AI pass re-checks numbers; costs more)
+            {quiz ? 'Verify pass (second AI pass re-checks every answer; costs more)' : 'Verify pass (second AI pass re-checks numbers; costs more)'}
           </label>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" className="accent-brand-500" checked={config.avoidEmDashes} onChange={(e) => set('avoidEmDashes', e.target.checked)} />

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { createJob, fetchLimits } from '@/lib/api';
 import {
+  MCQ_CAP,
   DEFAULT_GENERATION_CONFIG,
   DEFAULT_RENDER_CONFIG,
   renderConfigToSearchParams,
@@ -68,6 +69,7 @@ export function HomeClient() {
     setItems((prev) => [...prev, ...pdfs.map((file) => ({ id: `f${nextId++}`, file }))]);
   };
 
+  const quizOnly = config.output === 'quiz';
   const totalBytes = items.reduce((n, i) => n + i.file.size, 0);
   const overTotal = limits.data ? totalBytes > limits.data.maxTotalMb * MB : false;
   const activeJob = limits.data?.activeJobId;
@@ -90,11 +92,41 @@ export function HomeClient() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-gray-900">Make a study guide</h1>
+      <h1 className="text-2xl font-bold text-gray-900">{quizOnly ? 'Make a practice quiz' : 'Make a study guide'}</h1>
       <p className="mt-1 text-sm text-gray-600">
-        Add your lecture PDFs and get a compact, exam-ready guide: objectives answered, key tables, clinical pearls, practice MCQs, and
-        a night-before review. Download it as a PDF or quiz yourself.
+        {quizOnly
+          ? 'Add your lecture PDFs and get exam-style practice questions with answer explanations, spread across every objective. Take the quiz here, export it, or print it.'
+          : 'Add your lecture PDFs and get a compact, exam-ready guide: objectives answered, key tables, clinical pearls, practice MCQs, and a night-before review. Download it as a PDF or quiz yourself.'}
       </p>
+
+      <div role="radiogroup" aria-label="What to make" className="mt-5 grid grid-cols-2 gap-3" data-testid="output-switch">
+        {(
+          [
+            { value: 'guide', title: 'Study guide', desc: 'Objectives, tables, pearls, MCQs, rapid review' },
+            { value: 'quiz', title: 'Quiz only', desc: `Just practice questions (up to ${MCQ_CAP.quiz} per lecture)` },
+          ] as const
+        ).map((o) => {
+          const selected = config.output === o.value;
+          return (
+            <button
+              key={o.value}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              data-testid={`output-${o.value}`}
+              onClick={() =>
+                setConfig({ ...config, output: o.value, mcqsPerLecture: Math.min(config.mcqsPerLecture, MCQ_CAP[o.value]) || 15 })
+              }
+              className={`rounded-xl border-2 bg-surface px-4 py-3 text-left transition ${
+                selected ? 'border-brand-500 shadow-sm' : 'border-gray-200 hover:border-brand-200'
+              }`}
+            >
+              <span className={`block text-sm font-semibold ${selected ? 'text-brand-700' : 'text-gray-900'}`}>{o.title}</span>
+              <span className="mt-0.5 block text-xs text-gray-500">{o.desc}</span>
+            </button>
+          );
+        })}
+      </div>
 
       {activeJob ? (
         <div className="mt-4 rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-sm">
@@ -146,7 +178,13 @@ export function HomeClient() {
           onClick={() => generate.mutate()}
           className="w-full rounded-xl bg-brand-500 px-4 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {generate.isPending ? 'Uploading…' : items.length > 1 && config.mode === 'perFile' ? `Generate ${items.length} guides` : 'Generate study guide'}
+          {generate.isPending
+            ? 'Uploading…'
+            : items.length > 1 && config.mode === 'perFile'
+              ? `Generate ${items.length} ${quizOnly ? 'quizzes' : 'guides'}`
+              : quizOnly
+                ? 'Generate quiz'
+                : 'Generate study guide'}
         </button>
         {generate.error ? (
           <p className="mt-2 text-sm text-red-700" role="alert" data-testid="generate-error">

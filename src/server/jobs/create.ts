@@ -122,7 +122,8 @@ async function createJobGuarded(request: Request, ip: string, ownerHash: string)
     pages,
     lectures: files.length,
     verify: cfg.verifyPass,
-    maxOutputTokens: DEPTH_PRESETS[cfg.depth].expectedOutputTokens,
+    // Quiz-only writes only questions: roughly 300 output tokens each plus objectives/notes.
+    maxOutputTokens: cfg.output === 'quiz' ? cfg.mcqsPerLecture * 300 + 1500 : DEPTH_PRESETS[cfg.depth].expectedOutputTokens,
   });
   if (estimateUsd > spendRemaining()) {
     return apiError(

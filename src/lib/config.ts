@@ -15,10 +15,16 @@ export const SectionsSchema = z.object({
   rapidReview: z.boolean().default(true),
 });
 
-export const GenerationConfigSchema = z.object({
+/** Max MCQs per lecture: study guides keep MCQs to a page or two; quiz-only can go further. */
+export const MCQ_CAP = { guide: 30, quiz: 60 } as const;
+
+export const GenerationConfigSchema = z
+  .object({
+  /** 'guide' = full study guide; 'quiz' = practice questions only. */
+  output: z.enum(['guide', 'quiz']).default('guide'),
   mode: z.enum(['combined', 'perFile']).default('combined'),
   depth: z.enum(['quick', 'standard', 'deep']).default('quick'),
-  mcqsPerLecture: z.number().int().min(0).max(30).default(15),
+  mcqsPerLecture: z.number().int().min(0).max(MCQ_CAP.quiz).default(15),
   sections: SectionsSchema.prefault({}),
   subject: z.string().max(80).default('Veterinary medicine'),
   examStyle: z.string().max(80).default('certification-style multiple choice'),
@@ -26,7 +32,15 @@ export const GenerationConfigSchema = z.object({
   verifyPass: z.boolean().default(true),
   customInstructions: z.string().max(2000).default(''),
   courseLabel: z.string().max(80).optional(),
-});
+  })
+  .superRefine((c, ctx) => {
+    if (c.mcqsPerLecture > MCQ_CAP[c.output]) {
+      ctx.addIssue({ code: 'custom', path: ['mcqsPerLecture'], message: `at most ${MCQ_CAP[c.output]} per lecture for ${c.output === 'quiz' ? 'quizzes' : 'study guides'}` });
+    }
+    if (c.output === 'quiz' && c.mcqsPerLecture < 1) {
+      ctx.addIssue({ code: 'custom', path: ['mcqsPerLecture'], message: 'a quiz needs at least 1 question per lecture' });
+    }
+  });
 
 export type GenerationConfig = z.infer<typeof GenerationConfigSchema>;
 export type GenerationConfigInput = z.input<typeof GenerationConfigSchema>;

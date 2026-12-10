@@ -107,6 +107,7 @@ function LectureBlock({
  * by /print/[id], so the preview and the PDF match.
  */
 export function GuideDocument({ guide, render }: { guide: Guide; render: RenderConfig }) {
+  if (guide.config.output === 'quiz') return <QuizDocument guide={guide} render={render} />;
   const single = guide.lectures.length === 1;
   const reviewRows = guide.lectures.flatMap((l) => l.rapidReview.map((r) => ({ lecture: l.shortTitle, ...r })));
   const notes = allNotes(guide);
@@ -162,6 +163,29 @@ export function GuideDocument({ guide, render }: { guide: Guide; render: RenderC
       ) : (
         <SourceNotes notes={notes} />
       )}
+    </article>
+  );
+}
+
+/** Quiz-only output: title banner, then each lecture's questions + answer key, then notes. */
+function QuizDocument({ guide, render }: { guide: Guide; render: RenderConfig }) {
+  const single = guide.lectures.length === 1;
+  return (
+    <article className="g-doc" data-theme={render.theme} data-density={render.density} data-mcq-cols={render.mcqColumns}>
+      <Banner title={guide.title} subtitle={guide.subtitle} />
+      {guide.lectures.map((lec, i) =>
+        lec.mcqs.length > 0 ? (
+          <McqGrid
+            key={i}
+            mcqs={lec.mcqs}
+            breakBefore={i > 0}
+            heading={single ? `${lec.mcqs.length} practice questions` : `Lecture ${i + 1}: ${lec.title} (${lec.mcqs.length} questions)`}
+            answerKeyHeading={`Answer key${single ? '' : `: ${lec.shortTitle}`}`}
+            includeAnswerKey={render.includeAnswerKey}
+          />
+        ) : null,
+      )}
+      <SourceNotes notes={allNotes(guide)} />
     </article>
   );
 }

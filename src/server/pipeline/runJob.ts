@@ -109,6 +109,9 @@ export async function runJob(job: Job): Promise<void> {
     let guides: Guide[];
     if (cfg.mode === 'perFile' || done.length === 1) {
       guides = done.map((s) => buildSingleGuide(s, cfg, adapter.model));
+    } else if (cfg.output === 'quiz') {
+      // Quiz-only: no cover table, so titles are deterministic (no combine call).
+      guides = [buildCombinedGuide(done, fallbackCombine(done, cfg), cfg, adapter.model)];
     } else {
       job.status = 'combining';
       let combine: CombineDraft;

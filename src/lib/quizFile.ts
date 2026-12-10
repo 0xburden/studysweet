@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { GuideBundleSchema, GuideSchema, McqSchema, type Guide, type GuideBundle } from './guide-schema';
+import { GuideBundleSchema, GuideSchema, McqSchema, NoteSchema, type Guide, type GuideBundle, type Note } from './guide-schema';
 
 /**
  * Standalone quiz file: just the practice questions (server-assigned letters
@@ -17,14 +17,29 @@ export const QuizFileSchema = z.object({
         title: z.string(),
         shortTitle: z.string(),
         mcqs: z.array(McqSchema),
+        /** Discrepancies, corrections, coverage gaps (optional: older exports have none). */
+        notes: z.array(NoteSchema).default([]),
       }),
     )
     .min(1),
+  notes: z.array(NoteSchema).default([]),
 });
 export type QuizFile = z.infer<typeof QuizFileSchema>;
 
 /** What the quiz UI needs (a Guide also satisfies this). */
-export type QuizSource = { title: string; lectures: Array<{ title: string; shortTitle: string; mcqs: QuizFile['lectures'][number]['mcqs'] }> };
+export type QuizSource = {
+  title: string;
+  lectures: Array<{ title: string; shortTitle: string; mcqs: QuizFile['lectures'][number]['mcqs']; notes?: Note[] }>;
+  notes?: Note[];
+};
+
+/** Every note in a quiz source, tagged with its lecture. */
+export function quizNotes(src: QuizSource): Array<Note & { lecture: string | null }> {
+  return [
+    ...(src.notes ?? []).map((n) => ({ ...n, lecture: null })),
+    ...src.lectures.flatMap((l) => (l.notes ?? []).map((n) => ({ ...n, lecture: l.shortTitle }))),
+  ];
+}
 
 export function toQuizFile(guide: Guide): QuizFile {
   return {
@@ -34,7 +49,8 @@ export function toQuizFile(guide: Guide): QuizFile {
     exportedAt: new Date().toISOString(),
     lectures: guide.lectures
       .filter((l) => l.mcqs.length > 0)
-      .map((l) => ({ title: l.title, shortTitle: l.shortTitle, mcqs: l.mcqs })),
+      .map((l) => ({ title: l.title, shortTitle: l.shortTitle, mcqs: l.mcqs, notes: l.notes })),
+    notes: guide.notes,
   };
 }
 
@@ -46,6 +62,7 @@ export function quizFromGuides(guides: Guide[]): QuizFile {
     ...parts[0],
     title: `${guides.length} study guides: ${guides.map((g) => g.shortTitle).join(', ')}`,
     lectures: parts.flatMap((p) => p.lectures),
+    notes: parts.flatMap((p) => p.notes),
   };
 }
 

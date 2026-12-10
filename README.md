@@ -10,6 +10,13 @@ Turn 1 to many lecture PDFs into a compact, themed, exam-ready study guide:
 
 You can view the guide in the browser, download it as a PDF (pink, light, or dark theme), quiz yourself on the MCQs, or save it as `.json` and reopen it later.
 
+**Quiz-only mode** is chosen with the switch on the home page. It turns the same PDFs into practice questions only, with no study-guide sections.
+
+- Up to 60 questions per lecture (30 in guide mode), spread across the lecture's objectives, with rationales. The verify pass re-checks every answer.
+- One combined quiz, or one per PDF.
+- The result opens straight into the quiz. "Print view" gives a printable PDF of the questions and answer key.
+- Notes & flags (slide discrepancies, corrections, and objectives with no question) appear before and after the quiz, and travel with the exported `.quiz.json`.
+
 The theme you pick (pink, light, or dark) recolors **the whole site**, not just the guide. The choice is remembered in the browser and used for the next PDF.
 
 **Export quiz** saves just the practice questions (letters and rationales included) as a small `.quiz.json` file. You can reopen it at `/quiz`, or from "Open a saved guide or quiz" on the home page. It runs entirely in the browser, with no server state and no AI cost. The `/quiz` page also accepts a saved guide `.json` and quizzes on its MCQs.

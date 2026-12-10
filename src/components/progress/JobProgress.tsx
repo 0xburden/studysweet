@@ -48,7 +48,9 @@ export function JobProgress({ job, onCancel, canceling }: { job: JobView; onCanc
     <div className="rounded-xl border border-gray-200 bg-surface p-5" data-testid="job-progress">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-lg font-bold text-gray-900">{JOB_LABEL[job.status] ?? job.status}…</h1>
+          <h1 className="text-lg font-bold text-gray-900">
+            {(job.output === 'quiz' && job.status === 'generating' ? 'Writing questions' : JOB_LABEL[job.status]) ?? job.status}…
+          </h1>
           <p className="mt-0.5 text-sm text-gray-500">
             {job.status === 'queued' && job.queuePosition ? `Position ${job.queuePosition} in line. ` : ''}
             Elapsed {elapsed(now - start)}. This usually takes a few minutes; you can leave this tab open.

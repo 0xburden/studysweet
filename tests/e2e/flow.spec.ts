@@ -101,6 +101,63 @@ test.describe('study guide flow (mock LLM)', () => {
     expect(consoleErrors.filter((e) => !/favicon/i.test(e))).toEqual([]);
   });
 
+  test('quiz-only mode: switch, generate, quiz with notes, print, export', async ({ page }) => {
+    await page.context().setExtraHTTPHeaders({ 'X-Forwarded-For': freshIp() });
+    await page.goto('/');
+    await page.getByTestId('output-quiz').click();
+    await expect(page.getByRole('heading', { name: 'Make a practice quiz' })).toBeVisible();
+    await page.getByTestId('options').locator('summary').click();
+    await expect(page.getByText('Depth', { exact: true })).toHaveCount(0); // guide-only options hidden
+    const count = page.getByTestId('mcq-count');
+    await count.fill('60');
+    await expect(count).toHaveValue('60');
+    await count.fill('75');
+    await expect(count).toHaveValue('60'); // capped
+    await count.fill('12');
+    await page.getByTestId('file-input').setInputFiles([
+      { name: 'CKD.pdf', mimeType: 'application/pdf', buffer: await lecturePdf('CKD') },
+      { name: 'Proteinuria.pdf', mimeType: 'application/pdf', buffer: await lecturePdf('Proteinuria') },
+    ]);
+    await expect(page.getByTestId('generate')).toHaveText('Generate quiz');
+    await page.getByTestId('generate').click();
+
+    // Opens on the quiz; notes & flags are available before starting
+    await expect(page.getByTestId('quiz-setup')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('tab-quiz')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByTestId('quiz-notes')).toContainText('Discrepancy');
+    await expect(page.getByTestId('download-json')).toHaveCount(0);
+    await expect(page.getByText('Start (24 questions)')).toBeVisible();
+
+    // Finish a 1-lecture quiz quickly: deselect lecture 2, answer everything
+    await page.getByTestId('quiz-setup').getByRole('checkbox').nth(1).uncheck();
+    await page.getByTestId('start-quiz').click();
+    for (let i = 0; i < 12; i++) {
+      await page.keyboard.press('1');
+      await page.keyboard.press('Enter');
+    }
+    await expect(page.getByTestId('score-summary')).toBeVisible();
+    await expect(page.getByTestId('quiz-notes')).toBeVisible(); // notes again at the end
+
+    // Print view: questions + answer key only, and a PDF
+    await page.getByTestId('tab-viewer').click();
+    await expect(page.getByTestId('tab-viewer')).toHaveText('Print view');
+    const viewer = page.getByTestId('viewer');
+    await expect(viewer.locator('.g-mcq')).toHaveCount(24);
+    await expect(viewer.getByText('Learning objectives answered')).toHaveCount(0);
+    await expect(viewer.getByText(/Answer key/).first()).toBeVisible();
+    const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByTestId('download-pdf').click()]);
+    expect(pdf.suggestedFilename()).toMatch(/\.pdf$/);
+
+    // Export → reopen on /quiz, notes travel with it
+    const [quizDl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('download-quiz').click()]);
+    const quizJson = JSON.parse(fs.readFileSync(await quizDl.path(), 'utf8'));
+    expect(quizJson.title).toMatch(/Practice Quiz/);
+    expect(quizJson.lectures[0].notes.length).toBeGreaterThan(0);
+    await page.goto('/quiz');
+    await page.getByTestId('quiz-file-input').setInputFiles(await quizDl.path());
+    await expect(page.getByTestId('quiz-notes')).toContainText('Discrepancy');
+  });
+
   test('perFile mode yields one guide per PDF', async ({ request }) => {
     const ip = freshIp();
     const res = await createJobViaApi(

@@ -96,5 +96,6 @@ export function toView(job: Job, queuePosition: number | null): JobView {
     guides: job.status === 'done' ? (job.guides ?? null) : null,
     error: job.error ?? null,
     expiresAt: job.finishedAt !== undefined ? job.finishedAt + ttlMs() : null,
+    output: job.genConfig.output,
   };
 }

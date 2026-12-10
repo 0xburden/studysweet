@@ -4,7 +4,7 @@ Check every number, dose, cutoff, unit, and formula against the slides. Recomput
 
 Return:
 - `patches`: a list of `{ path, problem, fix }`. `path` is a JSON Pointer into the section JSON (for example "/objectives/2/answer", "/mcqs/7/correct", "/mcqs/7/distractors/1", "/keyTables/0/rows/3/2", "/pearls/4/trap"). `fix` is the complete replacement string for that field (same markup rules). Only patch string fields. Use `path` "/objectives/-" with `fix` formatted as "objective || answer" to add a missing objective.
-- `notes`: any new `{ type, text }` notes (for example a `discrepancy` you found between slides, or an `added` note for a fact you corrected from outside the slides).
+- `notes`: any new `{ type, text }` notes. Each note must stand on its own: never refer to other notes ("the existing note..."). To correct an existing note, patch its text (e.g. "/notes/2/text") instead (for example a `discrepancy` you found between slides, or an `added` note for a fact you corrected from outside the slides).
 
 Return empty lists if everything checks out. Do not rewrite for style; only fix errors.
 

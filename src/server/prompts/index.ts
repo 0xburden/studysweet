@@ -44,26 +44,61 @@ function sectionRules(cfg: GenerationConfig): string {
   return rules.join('\n');
 }
 
-/** The system prompt is identical for generate and verify calls so the provider can cache the PDF prefix. */
-export function systemPrompt(cfg: GenerationConfig): string {
+function guideRules(cfg: GenerationConfig): string {
   const d = DEPTH_PRESETS[cfg.depth];
+  return [
+    `# Depth: ${cfg.depth}`,
+    '',
+    `- Objectives: ${d.objectives}`,
+    `- Key tables: ${d.keyTables}`,
+    `- Clinical pearls rows: ${d.pearls}`,
+    `- Know-for-the-exam bullets: ${d.knowForExam}`,
+    `- Target length per lecture: ${d.length}; ${d.words}. Stay compact: one tight line beats a paragraph. Don't restate the same fact in several sections.`,
+    '',
+    '# Sections',
+    '',
+    sectionRules(cfg),
+  ].join('\n');
+}
+
+const QUIZ_RULES = `# Quiz-only mode
+
+Produce practice questions only (no study-guide sections). Questions must be answerable from the lecture alone, test understanding of the testable facts (numbers, doses, cutoffs, mechanisms, differentials, next steps), and cover the whole lecture. Rationales carry the teaching: say why the answer is right and, when useful, why the tempting distractor is wrong.`;
+
+/** The system prompt is identical for every call on a lecture in a given mode. */
+export function systemPrompt(cfg: GenerationConfig): string {
+  const quiz = cfg.output === 'quiz';
   return fill(load('system'), {
-    subject: cfg.subject,
+    role: quiz
+      ? `You write exam-quality practice questions for ${cfg.subject} students from lecture slides.`
+      : `You write compact, exam-ready study guides for ${cfg.subject} students from lecture slides.`,
     examStyle: cfg.examStyle,
     emDashRule: cfg.avoidEmDashes
       ? '- Never use em dashes (—). Use colons, commas, semicolons, or parentheses instead.'
       : '',
-    depthName: cfg.depth,
-    depthObjectives: d.objectives,
-    depthKeyTables: d.keyTables,
-    depthPearls: d.pearls,
-    depthKnow: d.knowForExam,
-    depthLength: d.length,
-    depthWords: d.words,
-    sectionRules: sectionRules(cfg),
+    outputRules: quiz ? QUIZ_RULES : guideRules(cfg),
     customInstructions: cfg.customInstructions.trim()
       ? `\n# Additional instructions from the student\n\n${cfg.customInstructions.trim()}\n`
       : '',
+  });
+}
+
+export function quizPrompt(cfg: GenerationConfig, pageRangeNote = ''): string {
+  return fill(load('quiz'), {
+    mcqCount: cfg.mcqsPerLecture,
+    pageRangeNote: pageRangeNote ? `\n${pageRangeNote}\n` : '',
+  });
+}
+
+export function quizMergePrompt(v: { partCount: number; fileName: string; totalPages: number; mcqCount: number; partsJson: string }) {
+  return fill(load('quizMerge'), v);
+}
+
+export function quizMorePrompt(objectives: Array<{ objective: string }>, stems: string[], mcqCount: number): string {
+  return fill(load('quizMore'), {
+    mcqCount,
+    objectives: objectives.map((o, i) => `${i}: ${o.objective}`).join('\n'),
+    stems: stems.map((s) => `- ${s}`).join('\n'),
   });
 }
 

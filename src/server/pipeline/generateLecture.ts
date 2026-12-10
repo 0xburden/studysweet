@@ -4,8 +4,10 @@ import {
   LectureContentDraftSchema,
   LectureDraftSchema,
   McqListDraftSchema,
+  QuizLectureDraftSchema,
   VerifyResultSchema,
   type LectureDraft,
+  type QuizLectureDraft,
   type NoteDraft,
   type VerifyResult,
 } from '@/lib/guide-schema';
@@ -15,7 +17,18 @@ import { pdfInputMode } from '../llm';
 import { buildTextParts } from '../pdf/extractText';
 import { chunkRanges, splitPdf } from '../pdf/split';
 import type { JobFile } from '../jobs/types';
-import { chunkPrompt, contentOnlyNote, lecturePrompt, mcqsPrompt, mergePrompt, systemPrompt, verifyPrompt } from '../prompts';
+import {
+  chunkPrompt,
+  contentOnlyNote,
+  lecturePrompt,
+  mcqsPrompt,
+  mergePrompt,
+  quizMergePrompt,
+  quizMorePrompt,
+  quizPrompt,
+  systemPrompt,
+  verifyPrompt,
+} from '../prompts';
 import { callLlm, type UsageSink } from './llmCall';
 import { applyPatches } from './patch';
 import { SpendCapError } from '../guard/spend';
@@ -105,6 +118,26 @@ export type LectureRunHooks = {
   checkpoint: () => void;
 };
 
+/** A quiz draft as a lecture draft with empty guide sections (objectives kept for coverage). */
+export function quizToLectureDraft(q: QuizLectureDraft): LectureDraft {
+  return {
+    title: q.title,
+    shortTitle: q.shortTitle,
+    lecturer: q.lecturer,
+    objectivesKind: q.objectivesKind,
+    objectives: q.objectives.map((o) => ({ objective: o.objective, answer: '' })),
+    keyTables: [],
+    casesTitle: null,
+    cases: [],
+    pearls: [],
+    knowForExam: [],
+    supplementBox: null,
+    rapidReview: [],
+    mcqs: q.mcqs,
+    notes: q.notes,
+  };
+}
+
 export function isLengthError(err: unknown): boolean {
   return err instanceof LlmError && err.kind === 'length';
 }
@@ -174,8 +207,83 @@ export async function runLecture(opts: {
     }
   }
 
+  /**
+   * Quiz-only generation for one source. If the response runs out of output
+   * tokens, write the questions in two batches (the second sees the first's
+   * stems so it doesn't repeat them).
+   */
+  async function generateQuiz(src: Source, promptFor: (n: number) => string, n: number, task: LlmTask): Promise<QuizLectureDraft> {
+    try {
+      return await pdfCall(src, QuizLectureDraftSchema, task, promptFor(n), outCap);
+    } catch (err) {
+      if (!isLengthError(err) || n < 2) throw err;
+      console.warn(`[quiz] ${file.name}: output limit reached; writing ${n} questions in two batches`);
+      const firstN = Math.ceil(n / 2);
+      hooks.checkpoint();
+      const first = await pdfCall(src, QuizLectureDraftSchema, task, promptFor(firstN), outCap);
+      hooks.checkpoint();
+      const more = await pdfCall(
+        src,
+        QuizLectureDraftSchema,
+        'lectureMcqs',
+        quizMorePrompt(first.objectives, first.mcqs.map((m) => m.stem), n - first.mcqs.length),
+        outCap,
+      );
+      return { ...first, mcqs: [...first.mcqs, ...more.mcqs], notes: [...first.notes, ...more.notes] };
+    }
+  }
+
+  async function generateQuizDraft(): Promise<LectureDraft> {
+    let quiz: QuizLectureDraft;
+    if (sources.length === 1) {
+      quiz = await generateQuiz(sources[0], (n) => quizPrompt({ ...cfg, mcqsPerLecture: n }), cfg.mcqsPerLecture, 'lecture');
+    } else {
+      const perPart = Math.max(3, Math.ceil((cfg.mcqsPerLecture * 1.3) / sources.length));
+      const parts: QuizLectureDraft[] = new Array(sources.length);
+      let nextChunk = 0;
+      const worker = async () => {
+        while (nextChunk < sources.length) {
+          const i = nextChunk++;
+          const src = sources[i];
+          hooks.checkpoint();
+          const note = `This PDF is pages ${src.range[0]} to ${src.range[1]} of a ${file.pages}-page lecture ("${file.name}"), part ${i + 1} of ${sources.length}. Base the questions only on these pages; a later step merges the parts.`;
+          parts[i] = await generateQuiz(src, (n) => quizPrompt({ ...cfg, mcqsPerLecture: n }, note), perPart, 'lectureChunk');
+        }
+      };
+      await Promise.all([worker(), worker()]);
+      hooks.checkpoint();
+      quiz = await callLlm(
+        adapter,
+        {
+          task: 'merge',
+          meta,
+          system,
+          parts: [
+            {
+              type: 'text',
+              text: quizMergePrompt({
+                partCount: parts.length,
+                fileName: file.name,
+                totalPages: file.pages,
+                mcqCount: cfg.mcqsPerLecture,
+                partsJson: JSON.stringify(parts),
+              }),
+            },
+          ],
+          schema: QuizLectureDraftSchema,
+          maxOutputTokens: outCap,
+          signal,
+        },
+        hooks.onUsage,
+      );
+    }
+    return quizToLectureDraft(quiz);
+  }
+
   let draft: LectureDraft;
-  if (sources.length === 1) {
+  if (cfg.output === 'quiz') {
+    draft = await generateQuizDraft();
+  } else if (sources.length === 1) {
     draft = await generateSection(sources[0], lecturePrompt(cfg), cfg.mcqsPerLecture, 'lecture');
   } else {
     const perPart = Math.max(3, Math.ceil((cfg.mcqsPerLecture * 1.3) / sources.length));

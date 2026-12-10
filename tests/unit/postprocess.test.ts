@@ -143,3 +143,20 @@ describe('review fixes', () => {
     expect(out.objectivesKind).toBe('objectives');
   });
 });
+
+describe('quiz-only coverage notes', () => {
+  it('names the uncovered objectives (also for core topics)', () => {
+    const quizCfg = GenerationConfigSchema.parse({ output: 'quiz', mcqsPerLecture: 15 });
+    const d = draft({
+      objectivesKind: 'coreTopics',
+      objectives: [
+        { objective: 'IRIS staging', answer: '' },
+        { objective: '**Phosphate** binders', answer: '' },
+      ],
+    });
+    d.mcqs = d.mcqs.map((m) => ({ ...m, objectiveRef: 0 }));
+    const lec = postprocessLecture(d, { cfg: quizCfg, seedKey: 'k', sourceName: null });
+    const note = lec.notes.find((n) => n.type === 'coverage');
+    expect(note?.text).toBe('No practice question covers this topic: 2. Phosphate binders.');
+  });
+});
