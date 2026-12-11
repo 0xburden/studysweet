@@ -1,6 +1,7 @@
 'use client';
 
 import { RichText } from '@/components/guide/RichText';
+import { stripEmphasis } from '@/lib/richtext';
 import type { QuizItem } from '@/lib/quiz';
 
 export function ScoreSummary({
@@ -61,11 +62,11 @@ export function ScoreSummary({
                   {m.lecture} #{m.number}
                 </p>
                 <p className="font-medium">
-                  <RichText text={m.mcq.stem} />
+                  <RichText text={stripEmphasis(m.mcq.stem)} />
                 </p>
                 <p className="mt-1 text-green-800">
                   <span className="font-semibold">{m.mcq.answer}.</span>{' '}
-                  <RichText text={m.mcq.options['ABCD'.indexOf(m.mcq.answer)]} />
+                  <RichText text={stripEmphasis(m.mcq.options['ABCD'.indexOf(m.mcq.answer)])} />
                 </p>
                 <p className="mt-0.5 text-gray-600">
                   <RichText text={m.mcq.rationale} />

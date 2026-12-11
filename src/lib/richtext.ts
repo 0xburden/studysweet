@@ -93,3 +93,38 @@ export function richToPlain(input: string): string {
     nodes.map((n) => (n.type === 'text' ? n.text : walk(n.children))).join('');
   return walk(parseRich(input));
 }
+
+/** Serialize nodes back to the markup subset. */
+function serialize(nodes: RichNode[]): string {
+  return nodes
+    .map((n) => {
+      switch (n.type) {
+        case 'text':
+          return n.text;
+        case 'b':
+          return `**${serialize(n.children)}**`;
+        case 'i':
+          return `*${serialize(n.children)}*`;
+        case 'sub':
+          return `_{${serialize(n.children)}}`;
+        case 'sup':
+          return `^{${serialize(n.children)}}`;
+      }
+    })
+    .join('');
+}
+
+/**
+ * Remove bold and italics but keep subscripts/superscripts (NaHCO_{3},
+ * BW^{0.75}). Used for MCQ stems and options: emphasis there hints at the
+ * answer. Rationales keep their formatting.
+ */
+export function stripEmphasis(input: string): string {
+  const walk = (nodes: RichNode[]): RichNode[] =>
+    nodes.flatMap((n) => {
+      if (n.type === 'b' || n.type === 'i') return walk(n.children);
+      if (n.type === 'sub' || n.type === 'sup') return [{ ...n, children: walk(n.children) }];
+      return [n];
+    });
+  return serialize(walk(parseRich(input)));
+}

@@ -158,6 +158,66 @@ test.describe('study guide flow (mock LLM)', () => {
     await expect(page.getByTestId('quiz-notes')).toContainText('Discrepancy');
   });
 
+  test('quiz navigation: no skipping, back/jump read-only, exam mode can change answers', async ({ page }) => {
+    await page.context().setExtraHTTPHeaders({ 'X-Forwarded-For': freshIp() });
+    await page.goto('/');
+    await page.getByTestId('output-quiz').click();
+    await page.getByTestId('file-input').setInputFiles([{ name: 'CKD.pdf', mimeType: 'application/pdf', buffer: await lecturePdf('CKD') }]);
+    await page.getByTestId('generate').click();
+    await expect(page.getByTestId('quiz-setup')).toBeVisible({ timeout: 30_000 });
+
+    // Feedback mode
+    await page.getByTestId('start-quiz').click();
+    await expect(page.getByTestId('next')).toBeDisabled(); // no skipping
+    await expect(page.getByTestId('back')).toBeDisabled();
+    await expect(page.getByTestId('question-card').locator('strong, em')).toHaveCount(0); // no emphasis in stem/options
+    await page.getByTestId('option-A').click();
+    await expect(page.getByTestId('feedback')).toBeVisible();
+    await page.keyboard.press('Enter');
+    await page.getByTestId('option-B').click();
+    await page.getByTestId('next').click();
+    await expect(page.getByTestId('question-position')).toContainText('Question 3 of 15');
+    // Jump back to an answered question: read-only, with feedback
+    await page.getByTestId('jump-input').fill('1');
+    await page.getByTestId('jump-go').click();
+    await expect(page.getByTestId('question-position')).toContainText('Question 1 of 15');
+    await expect(page.getByTestId('feedback')).toBeVisible();
+    await expect(page.getByTestId('option-C')).toBeDisabled();
+    // Can't jump past the open question
+    await page.getByTestId('jump-input').fill('9');
+    await page.getByTestId('jump-go').click();
+    await expect(page.getByTestId('jump-error')).toContainText('Only questions 1–3');
+    await expect(page.getByTestId('question-position')).toContainText('Question 1 of 15');
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByTestId('question-position')).toContainText('Question 2 of 15');
+    await page.getByTestId('resume').click();
+    await expect(page.getByTestId('question-position')).toContainText('Question 3 of 15');
+    await expect(page.getByTestId('feedback')).toHaveCount(0);
+
+    // Exam mode: no feedback, answers can change, score at the end
+    await page.getByTestId('tab-viewer').click();
+    await page.getByTestId('tab-quiz').click();
+    await page.getByTestId('exam-mode').check();
+    await page.getByTestId('start-quiz').click();
+    await expect(page.getByText('Exam mode')).toBeVisible();
+    await page.keyboard.press('1');
+    await expect(page.getByTestId('feedback')).toHaveCount(0);
+    await expect(page.getByTestId('option-A')).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('2');
+    await expect(page.getByTestId('option-B')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('option-A')).toHaveAttribute('aria-pressed', 'false');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('3'); // change an earlier answer
+    await expect(page.getByTestId('option-C')).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('ArrowRight');
+    for (let i = 0; i < 14; i++) {
+      await page.keyboard.press('4');
+      await page.keyboard.press('Enter');
+    }
+    await expect(page.getByTestId('score-summary')).toBeVisible();
+  });
+
   test('perFile mode yields one guide per PDF', async ({ request }) => {
     const ip = freshIp();
     const res = await createJobViaApi(

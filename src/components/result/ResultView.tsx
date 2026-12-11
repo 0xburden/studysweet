@@ -118,7 +118,7 @@ export function ResultView({ guides, source, initialRender }: { guides: Guide[];
       {source.kind === 'job' ? (
         <p className="mb-3 text-xs text-gray-500">
           Kept on the server for about 2 hours{source.expiresAt ? ` (until ${new Date(source.expiresAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })})` : ''}{' '}
-          and lost if it restarts. Download the PDF or save the .json to keep it.
+          and lost if it restarts. {quizOnly ? 'Export the quiz or download the PDF to keep it.' : 'Download the PDF or save the .json to keep it.'}
         </p>
       ) : (
         <p className="mb-3 text-xs text-gray-500">Opened from a saved .json file.</p>

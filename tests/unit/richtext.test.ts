@@ -33,3 +33,11 @@ describe('stripHtml', () => {
     expect(stripHtml('<b>x</b> H<sub>2</sub>O <span class="a">y</span><br/>z')).toBe('**x** H_{2}O y z');
   });
 });
+
+describe('stripEmphasis', () => {
+  it('drops bold and italics but keeps sub/superscripts', async () => {
+    const { stripEmphasis } = await import('@/lib/richtext');
+    expect(stripEmphasis('**Stage III** with *HCO_{3}* and BW^{**0.75**}')).toBe('Stage III with HCO_{3} and BW^{0.75}');
+    expect(stripEmphasis('2 * 3 = 6')).toBe('2 * 3 = 6');
+  });
+});

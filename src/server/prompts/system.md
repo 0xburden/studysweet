@@ -17,6 +17,8 @@
 - Prefer short clinical vignettes ("A 12-year-old cat with creatinine 2.0 mg/dL and SDMA 30 µg/dL...").
 - No "all of the above" or "none of the above". Never repeat an option. Never put the correct answer among the distractors.
 - Do not prefix options with letters; the server assigns letters and shuffles.
+- No bold or italics anywhere in a question's stem or options (formatting gives the answer away); subscripts and superscripts are fine. Rationales may use bold.
+- Make all four options similar in length, detail, and grammatical form, so the correct one doesn't stand out as the longest or most specific.
 - Cover the objectives roughly in proportion. Set `objectiveRef` to the 0-based index of the objective each question tests (null if none fits).
 - `rationale` is at most one line and says why, including the contrast when useful ("Dog 2 mg/kg; cat 1 mg/kg").
 

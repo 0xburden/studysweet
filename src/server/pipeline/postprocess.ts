@@ -1,6 +1,6 @@
 import type { GenerationConfig } from '@/lib/config';
 import type { LectureDraft, LectureSection, McqDraft, Note, Table } from '@/lib/guide-schema';
-import { richToPlain, stripHtml } from '@/lib/richtext';
+import { richToPlain, stripEmphasis, stripHtml } from '@/lib/richtext';
 import { assignBalancedLetters } from '@/lib/shuffle';
 
 /** Replace em dashes: " — " between clauses → "; ", bare "—" → ", ". */
@@ -51,7 +51,7 @@ export function fixTable(t: Table, log: FixLog, where: string): Table | null {
   return { ...t, columns: keep.map((i) => t.columns[i]), rows };
 }
 
-const norm = (s: string) => s.replace(/\s+/g, ' ').trim().toLowerCase();
+const norm = (s: string) => stripEmphasis(s).replace(/\s+/g, ' ').trim().toLowerCase();
 
 /** Returns a cleaned MCQ, or null (with a reason) if it must be dropped. */
 export function validateMcq(q: McqDraft): { mcq: McqDraft | null; reason?: string } {
@@ -131,9 +131,10 @@ export function postprocessLecture(
     }
   }
   const lettered = assignBalancedLetters(kept, opts.seedKey);
+  // No bold/italics in stems or options: emphasis gives answers away.
   const mcqs = kept.map((q, i) => ({
-    stem: q.stem,
-    options: lettered[i].options,
+    stem: stripEmphasis(q.stem),
+    options: lettered[i].options.map(stripEmphasis),
     answer: lettered[i].answer,
     rationale: q.rationale,
     objectiveRef: q.objectiveRef,

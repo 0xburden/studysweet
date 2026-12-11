@@ -15,6 +15,8 @@ You can view the guide in the browser, download it as a PDF (pink, light, or dar
 - Up to 60 questions per lecture (30 in guide mode), spread across the lecture's objectives, with rationales. The verify pass re-checks every answer.
 - One combined quiz, or one per PDF.
 - The result opens straight into the quiz. "Print view" gives a printable PDF of the questions and answer key.
+- Quiz navigation: Back (←) and "Go to #" revisit answered questions read-only; no skipping ahead. **Exam mode** (a checkbox on the start screen) hides feedback until the end and lets you change answers until you finish.
+- Questions and options never contain bold or italics, which would give the answer away; rationales keep them. This is enforced at generation and again when displaying older saved files. The prompt also asks for options of similar length and detail.
 - Notes & flags (slide discrepancies, corrections, and objectives with no question) appear before and after the quiz, and travel with the exported `.quiz.json`.
 
 The theme you pick (pink, light, or dark) recolors **the whole site**, not just the guide. The choice is remembered in the browser and used for the next PDF.

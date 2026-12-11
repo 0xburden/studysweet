@@ -58,6 +58,15 @@ describe('postprocessLecture', () => {
     const text = JSON.stringify(lec);
     expect(text).not.toContain('—');
   });
+  it('strips bold/italics from stems and options (not rationales)', () => {
+    const d = draft();
+    d.mcqs[0] = { ...d.mcqs[0], stem: 'Which is **most** likely?', correct: '**IRIS stage II**', distractors: ['*Stage I*', 'Stage III', 'NaHCO_{3}'], rationale: '**Because** of SDMA.' };
+    const lec = postprocessLecture(d, { cfg, seedKey: 'k', sourceName: null });
+    const q = lec.mcqs.find((m) => m.stem.startsWith('Which is'))!;
+    expect(q.stem).toBe('Which is most likely?');
+    expect([...q.options].sort()).toEqual(['IRIS stage II', 'NaHCO_{3}', 'Stage I', 'Stage III']);
+    expect(q.rationale).toBe('**Because** of SDMA.');
+  });
   it('removes em dashes and HTML from model output', () => {
     const lec = postprocessLecture(draft({ knowForExam: ['A — B', '<b>bold</b>'] }), { cfg, seedKey: 'k', sourceName: null });
     expect(lec.knowForExam).toEqual(['A; B', '**bold**']);

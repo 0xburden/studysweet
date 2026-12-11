@@ -1,5 +1,6 @@
 import type { Mcq } from '@/lib/guide-schema';
 import { LETTERS } from '@/lib/guide-schema';
+import { stripEmphasis } from '@/lib/richtext';
 import { RichText } from './RichText';
 
 /** Practice MCQs (CSS columns; each question kept together) with an optional answer key. */
@@ -23,13 +24,13 @@ export function McqGrid({
         {mcqs.map((q, i) => (
           <div className="g-mcq" key={i}>
             <p className="g-mcq-stem">
-              <span className="g-mcq-num">{i + 1}.</span> <RichText text={q.stem} />
+              <span className="g-mcq-num">{i + 1}.</span> <RichText text={stripEmphasis(q.stem)} />
             </p>
             <ol>
               {q.options.map((o, j) => (
                 <li key={j}>
                   <span className="g-mcq-letter">{LETTERS[j]}.</span>
-                  <RichText text={o} />
+                  <RichText text={stripEmphasis(o)} />
                 </li>
               ))}
             </ol>

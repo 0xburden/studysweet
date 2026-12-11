@@ -17,6 +17,7 @@ export function QuizRunner({ guide }: { guide: QuizSource }) {
   const [phase, setPhase] = useState<Phase>('setup');
   const [scope, setScope] = useState<number[]>(withMcqs.map(({ i }) => i));
   const [shuffle, setShuffle] = useState(true);
+  const [exam, setExam] = useState(false);
   const [items, setItems] = useState<QuizItem[]>([]);
   const [pos, setPos] = useState(0);
   const [answers, setAnswers] = useState<QuizAnswer[]>([]);
@@ -29,20 +30,34 @@ export function QuizRunner({ guide }: { guide: QuizSource }) {
     setPhase(next.length ? 'running' : 'setup');
   };
 
+  const mode = exam ? 'exam' : 'feedback';
   const current = items[pos];
-  const picked = current ? (answers.find((a) => a.key === current.key)?.picked ?? null) : null;
+  const answerFor = (key: string) => answers.find((a) => a.key === key);
+  const picked = current ? (answerFor(current.key)?.picked ?? null) : null;
+  // No skipping: questions are answered in order, so the open question is at index answers.length.
+  const frontier = Math.min(answers.length, Math.max(0, items.length - 1));
 
   const pick = (letter: Letter) => {
-    if (!current || picked) return;
-    setAnswers((prev) =>
-      prev.some((a) => a.key === current.key)
-        ? prev
-        : [...prev, { key: current.key, picked: letter, correct: letter === current.mcq.answer }],
-    );
+    if (!current) return;
+    const key = current.key;
+    const entry = { key, picked: letter, correct: letter === current.mcq.answer };
+    setAnswers((prev) => {
+      const existing = prev.find((a) => a.key === key);
+      if (existing) {
+        // Feedback mode locks the first answer; exam mode lets you change it until you finish.
+        return exam ? prev.map((a) => (a.key === key ? entry : a)) : prev;
+      }
+      return [...prev, entry];
+    });
   };
   const next = () => {
+    if (!picked) return; // no skipping
     if (pos + 1 >= items.length) setPhase('done');
     else setPos(pos + 1);
+  };
+  const back = () => setPos((p) => Math.max(0, p - 1));
+  const jump = (n: number) => {
+    if (n >= 1 && n - 1 <= frontier) setPos(n - 1);
   };
 
   useEffect(() => {
@@ -50,14 +65,21 @@ export function QuizRunner({ guide }: { guide: QuizSource }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
+      // Enter on a focused control (Back, Go, ...) keeps its native action; option buttons defer to "next".
+      if (target?.tagName === 'BUTTON' && e.key === 'Enter' && !target.dataset.testid?.startsWith('option-')) return;
       if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
-      if (e.key === 'Enter' && picked) {
+      if ((e.key === 'Enter' || e.key === 'ArrowRight') && picked) {
         e.preventDefault();
         next();
         return;
       }
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        back();
+        return;
+      }
       const l = keyToLetter(e.key);
-      if (l && !picked) {
+      if (l && (exam || !picked)) {
         e.preventDefault();
         pick(l);
       }
@@ -96,6 +118,19 @@ export function QuizRunner({ guide }: { guide: QuizSource }) {
         <label className="mt-3 flex items-center gap-2 text-sm">
           <input type="checkbox" className="accent-brand-500" checked={shuffle} onChange={(e) => setShuffle(e.target.checked)} />
           Shuffle question order
+        </label>
+        <label className="mt-2 flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="mt-0.5 accent-brand-500"
+            checked={exam}
+            onChange={(e) => setExam(e.target.checked)}
+            data-testid="exam-mode"
+          />
+          <span>
+            Exam mode
+            <span className="block text-xs text-gray-500">No feedback until the end; you can change answers before you finish.</span>
+          </span>
         </label>
         <button
           type="button"
@@ -138,10 +173,18 @@ export function QuizRunner({ guide }: { guide: QuizSource }) {
         item={current}
         picked={picked}
         onPick={pick}
-        onNext={next}
+        mode={mode}
         position={pos + 1}
         total={items.length}
+        answeredCount={answers.length}
+        canBack={pos > 0}
+        onBack={back}
+        onNext={next}
         isLast={pos + 1 >= items.length}
+        onJump={jump}
+        maxJump={frontier + 1}
+        reviewing={pos < frontier}
+        onResume={() => setPos(frontier)}
       />
     </div>
   );
