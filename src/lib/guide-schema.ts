@@ -15,6 +15,11 @@ import { GenerationConfigSchema } from './config';
  */
 const Rich = z.string();
 
+/** Stable objective/question ids (see lib/ids.ts). Restricted shape: no prototype keys, bounded length. */
+export const ID_RE = /^[oq]_[0-9a-z]{2,24}$/;
+/** An optional stored id; an invalid one in an imported file is dropped (recomputed on load), not fatal. */
+export const OptionalId = z.string().regex(ID_RE).optional().catch(undefined);
+
 export const TableSchema = z.object({
   title: z.string(),
   columns: z.array(z.string()),
@@ -102,6 +107,24 @@ export const QuizLectureDraftSchema = z.object({
 /** Just the MCQs (second half of a split generation). */
 export const McqListDraftSchema = z.object({ mcqs: z.array(McqDraftSchema) });
 
+/** Adaptive practice: new MCQs for chosen objectives (`objectiveRef` = index into the request's targets). */
+export const PracticeDraftSchema = z.object({ mcqs: z.array(McqDraftSchema), notes: z.array(NoteDraftSchema) });
+
+/** Adaptive practice audit: a verdict per question, string patches, and notes. */
+export const PracticeVerifySchema = z.object({
+  reviews: z.array(
+    z.object({
+      index: z.number().int(),
+      verdict: z.enum(['keep', 'fix', 'drop']),
+      problem: z.string().nullable(),
+    }),
+  ),
+  patches: z.array(VerifyPatchSchema),
+  notes: z.array(NoteDraftSchema),
+});
+export type PracticeDraft = z.infer<typeof PracticeDraftSchema>;
+export type PracticeVerify = z.infer<typeof PracticeVerifySchema>;
+
 // ---------- Stored guide ----------
 
 export const LETTERS = ['A', 'B', 'C', 'D'] as const;
@@ -113,11 +136,16 @@ export const McqSchema = z.object({
   answer: z.enum(LETTERS),
   rationale: Rich,
   objectiveRef: z.number().int().nullable(),
+  /** Stable question id (stem + correct option). Absent in older files: computed on load. */
+  id: OptionalId,
 });
+
+/** A stored objective: the draft shape plus a stable id (absent in older files). */
+export const StoredObjectiveSchema = ObjectiveSchema.extend({ id: OptionalId });
 
 export const LectureSectionSchema = z.object({
   ...lectureCommon,
-  objectives: z.array(ObjectiveSchema).min(1),
+  objectives: z.array(StoredObjectiveSchema).min(1),
   sourceName: z.string().nullable().default(null),
   mcqs: z.array(McqSchema),
   notes: z.array(NoteSchema),

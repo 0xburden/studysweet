@@ -5,8 +5,11 @@ import {
   type CombineDraft,
   type LectureDraft,
   type MockGuideFixture,
+  type PracticeDraft,
+  type PracticeVerify,
   type VerifyResult,
 } from '@/lib/guide-schema';
+import { mulberry32 } from '@/lib/shuffle';
 import type { GenerateArgs, GenerateResult, LlmAdapter } from './adapter';
 
 /**
@@ -82,6 +85,14 @@ export function createMockAdapter(opts: { delayMs: number }): LlmAdapter {
           output = c;
           break;
         }
+        case 'practice':
+          output = mockPractice(args.meta?.practiceCounts ?? [1]);
+          break;
+        case 'practiceVerify': {
+          const v: PracticeVerify = { reviews: [], patches: [], notes: [] };
+          output = v;
+          break;
+        }
         default:
           throw new Error(`mock adapter: unsupported task ${args.task}`);
       }
@@ -89,6 +100,37 @@ export function createMockAdapter(opts: { delayMs: number }): LlmAdapter {
       return { output: parsed, model: 'mock', usage: { inputTokens: 1000, outputTokens: 500 } };
     },
   };
+}
+
+const WORDS =
+  'azotemia isosthenuria proteinuria glomerulus tubule nephron creatinine phosphate potassium calcitriol renin aldosterone angiotensin erythropoietin anemia hypertension retina choroid amlodipine benazepril telmisartan diet hydration fluid dehydration vomiting uremia ulcer gastric appetite weight muscle cachexia sodium chloride bicarbonate acidosis urolith cystocentesis culture sediment cast crystal ultrasound kidney cortex medulla pelvis ureter bladder urethra feline canine senior juvenile hyperthyroid diabetic cushingoid'.split(
+    ' ',
+  );
+let practiceNonce = 0;
+
+/** Distinct synthetic questions (random content words, so duplicate checks pass). */
+function mockPractice(counts: number[]): PracticeDraft {
+  const rand = mulberry32(0x5eed + practiceNonce++ * 7919);
+  const pick = (n: number) => {
+    const out = new Set<string>();
+    while (out.size < n) out.add(WORDS[Math.floor(rand() * WORDS.length)]);
+    return [...out];
+  };
+  const mcqs: PracticeDraft['mcqs'] = [];
+  counts.forEach((n, ref) => {
+    for (let k = 0; k < n; k++) {
+      const w = pick(7);
+      const id = Math.floor(rand() * 1e6);
+      mcqs.push({
+        stem: `Practice case ${id}: ${w.slice(0, 5).join(', ')}. Which finding fits best?`,
+        correct: `${w[5]} change`,
+        distractors: [`${w[6]} change`, `No ${w[5]} change`, `${w[0]} reversal`],
+        rationale: `Mock rationale on ${w[5]}.`,
+        objectiveRef: ref,
+      });
+    }
+  });
+  return { mcqs, notes: [] };
 }
 
 /** The fixture itself (used to fill guide-level fields like courseLabel in mock runs). */

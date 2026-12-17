@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { RichText } from '@/components/guide/RichText';
 import { LETTERS, type Letter } from '@/lib/guide-schema';
-import type { QuizItem } from '@/lib/quiz';
+import { itemLabel, type QuizItem } from '@/lib/quiz';
 import { stripEmphasis } from '@/lib/richtext';
 
 type Props = {
@@ -43,9 +43,7 @@ export function QuestionCard(props: Props) {
           Question {position} of {total}
           {mode === 'exam' ? <span className="ml-2 rounded bg-gray-100 px-1.5 py-0.5 font-medium text-gray-700">Exam mode</span> : null}
         </span>
-        <span>
-          {item.lecture} #{item.number}
-        </span>
+        <span title={item.origin === 'adaptive' ? 'Written by AI from your study guide and checked against it' : undefined}>{itemLabel(item)}</span>
       </div>
       <div className="mb-3 h-1.5 overflow-hidden rounded bg-gray-100" title={`${answeredCount} of ${total} answered`}>
         <div className="h-full bg-brand-500 transition-all" style={{ width: `${(answeredCount / total) * 100}%` }} />

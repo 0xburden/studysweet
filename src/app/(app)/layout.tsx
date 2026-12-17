@@ -18,6 +18,9 @@ export default function AppLayout({ children }: LayoutProps<'/'>) {
               <Link href="/quiz" className="text-gray-600 hover:text-brand-700" data-testid="nav-quiz">
                 Quiz
               </Link>
+              <Link href="/progress" className="text-gray-600 hover:text-brand-700" data-testid="nav-progress">
+                Progress
+              </Link>
             </nav>
           </div>
         </header>

@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { GuideBundleSchema, GuideSchema, McqSchema, NoteSchema, type Guide, type GuideBundle, type Note } from './guide-schema';
+import { GuideBundleSchema, GuideSchema, McqSchema, NoteSchema, OptionalId, type Guide, type GuideBundle, type Note } from './guide-schema';
+import { withStableIds } from './objectives';
 
 /**
  * Standalone quiz file: just the practice questions (server-assigned letters
@@ -16,6 +17,11 @@ export const QuizFileSchema = z.object({
       z.object({
         title: z.string(),
         shortTitle: z.string(),
+        /**
+         * Objective labels with stable ids (no answers: a quiz file carries no
+         * study content). Older exports have none; MCQs then fall back to objectiveRef.
+         */
+        objectives: z.array(z.object({ id: OptionalId, objective: z.string().max(1000) })).default([]),
         mcqs: z.array(McqSchema),
         /** Discrepancies, corrections, coverage gaps (optional: older exports have none). */
         notes: z.array(NoteSchema).default([]),
@@ -29,7 +35,14 @@ export type QuizFile = z.infer<typeof QuizFileSchema>;
 /** What the quiz UI needs (a Guide also satisfies this). */
 export type QuizSource = {
   title: string;
-  lectures: Array<{ title: string; shortTitle: string; mcqs: QuizFile['lectures'][number]['mcqs']; notes?: Note[] }>;
+  lectures: Array<{
+    title: string;
+    shortTitle: string;
+    /** Guides carry answers (study content); quiz files carry labels only. */
+    objectives?: Array<{ id?: string; objective: string; answer?: string }>;
+    mcqs: QuizFile['lectures'][number]['mcqs'];
+    notes?: Note[];
+  }>;
   notes?: Note[];
 };
 
@@ -41,7 +54,8 @@ export function quizNotes(src: QuizSource): Array<Note & { lecture: string | nul
   ];
 }
 
-export function toQuizFile(guide: Guide): QuizFile {
+export function toQuizFile(input: Guide): QuizFile {
+  const guide = withStableIds(input);
   return {
     kind: 'studysweet-quiz',
     version: 1,
@@ -49,7 +63,13 @@ export function toQuizFile(guide: Guide): QuizFile {
     exportedAt: new Date().toISOString(),
     lectures: guide.lectures
       .filter((l) => l.mcqs.length > 0)
-      .map((l) => ({ title: l.title, shortTitle: l.shortTitle, mcqs: l.mcqs, notes: l.notes })),
+      .map((l) => ({
+        title: l.title,
+        shortTitle: l.shortTitle,
+        objectives: l.objectives.map((o) => ({ id: o.id, objective: o.objective.slice(0, 1000) })),
+        mcqs: l.mcqs,
+        notes: l.notes,
+      })),
     notes: guide.notes,
   };
 }
@@ -90,6 +110,9 @@ export function parseOpenedFile(text: string): OpenedFile {
   if (bundle.success) return { kind: 'guide', bundle: bundle.data };
   const single = GuideSchema.safeParse(json);
   if (single.success) return { kind: 'guide', bundle: { version: 1, guides: [single.data] } };
+  if ((json as { kind?: unknown } | null)?.kind === 'studysweet-progress') {
+    throw new Error('That is a progress file. Import it on the Progress page.');
+  }
   throw new Error('That file is not a study guide or quiz saved from this app.');
 }
 

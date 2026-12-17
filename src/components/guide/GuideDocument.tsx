@@ -5,6 +5,7 @@ import { CalloutBox } from './CalloutBox';
 import { DataTable } from './DataTable';
 import { McqGrid } from './McqGrid';
 import { RichText } from './RichText';
+import { objectiveAnchor, objectiveIdsFor } from '@/lib/objectives';
 
 const NOTE_LABEL: Record<Note['type'], string> = {
   correction: 'Corrected',
@@ -48,6 +49,7 @@ function LectureBlock({
       <DataTable
         columns={[{ label: lec.objectivesKind === 'objectives' ? 'Objective' : 'Topic', className: 'g-col-narrow' }, 'Precise answer']}
         rows={lec.objectives.map((o, i) => [`${i + 1}. ${o.objective}`, o.answer])}
+        rowIds={objectiveIdsFor(lec).map(objectiveAnchor)}
       />
 
       {lec.keyTables.map((t, i) => (

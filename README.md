@@ -23,6 +23,38 @@ The theme you pick (pink, light, or dark) recolors **the whole site**, not just 
 
 **Export quiz** saves just the practice questions (letters and rationales included) as a small `.quiz.json` file. You can reopen it at `/quiz`, or from "Open a saved guide or quiz" on the home page. It runs entirely in the browser, with no server state and no AI cost. The `/quiz` page also accepts a saved guide `.json` and quizzes on its MCQs.
 
+## Adaptive practice and progress
+
+Quizzes now track **learning objectives**, so you can see what you know, what needs work, and whether you're improving.
+
+- **Assessment types** (quiz start screen):
+  - *Comprehensive* covers every objective and prefers questions you haven't answered.
+  - *Targeted* gives fresh questions on your weakest objectives, plus a few strong ones to catch forgetting.
+  - *Retry missed* repeats the questions you got wrong.
+  - *Retention* gives fresh questions on objectives you've already shown you know.
+- **After a quiz**: your score, how each objective went, and a review sheet of missed questions grouped by objective, with "Open in guide" links to that objective in the viewer.
+- **Progress tab**: objectives fall into *needs reinforcement*, *not enough evidence*, *understanding shown*, *due for a retention check* and *not assessed yet*. It also lists what to review first and your scores over time.
+- **How progress is measured** (`src/lib/learning/mastery.ts`, deterministic, no AI). A question you're seeing for the first time is independent evidence. A repeat (retry, re-run) counts a quarter as much. One answer is never treated as mastery or failure: an objective needs at least 3 independent questions at a consistently high rate to count as understood. Older sessions count less, so both improvement and forgetting show up. Understood objectives come due for a retention check after 7 days, doubling with each passed check.
+- **Fresh questions** (`POST /api/practice`): when unseen questions run out, the server writes up to 12 new ones for the chosen objectives. They are written from the *guide's text* (the PDFs are long gone), then checked by a verify pass:
+  - correct answer;
+  - tests the right objective;
+  - exactly one defensible answer;
+  - plausible distractors;
+  - complete assumptions;
+  - consistent with the guide.
+
+  A deterministic filter then drops near-duplicates of questions you've seen. These questions are labeled "new practice question", and are never shown in the guide or PDF, so their answers aren't exposed before you take them. Limit: `PRACTICE_PER_IP_PER_HOUR` (default 20), and they count against the daily spend cap.
+- **Stable ids**: objectives and questions get ids derived from their content (lecture title + objective text; stem + correct answer). That way progress survives export/import, re-shuffled answers and regenerating from the same slides. Older `.json`/`.quiz.json` files get the same ids on load. Quiz exports now include objective names (not the guide's answers).
+
+**Where progress is stored.** Only in your browser (`localStorage`), never on the server. It holds:
+- objective names;
+- a short copy of each question you've answered, so new ones can differ;
+- right/wrong per answer;
+- session summaries;
+- generated practice questions.
+
+It never holds PDFs or guide content. Writing new questions sends that one request the guide text for those objectives plus the questions you've already seen; the server keeps none of it. On the **Progress** page (`/progress`) you can export it (`.progress.json`), import it (merged, never double-counted), or delete it. Each guide's Progress tab can reset just that guide's objectives.
+
 Stack: Next.js (App Router) + React + TypeScript, Tailwind CSS v4, TanStack Query, the Vercel AI SDK (Anthropic by default; OpenAI and OpenAI-compatible adapters included), and Playwright/Chromium for PDF rendering. No database and no auth. The server is **stateless**: jobs live in memory and expire.
 
 ## Quick start (no API key needed)
@@ -100,7 +132,9 @@ The model returns `correct` + `distractors`, and **the server** shuffles the opt
 
 | Path | What |
 |---|---|
-| `src/lib/` | config + guide schemas (zod), themes, rich-text markup, seeded shuffle, quiz logic |
+| `src/lib/` | config + guide schemas (zod), themes, rich-text markup, seeded shuffle, quiz logic, stable ids |
+| `src/lib/learning/` | learner history (schema, merge), mastery model, adaptive selection, duplicate detection |
+| `src/server/practice/` | fresh practice questions: generate → lint/dedupe → verify → letters + ids |
 | `src/server/llm/` | provider adapters (AI SDK `streamText` + `Output.object`), mock adapter |
 | `src/server/pipeline/` | generate, chunk/merge, verify + patch, combine, post-processing |
 | `src/server/prompts/` | prompt templates (markdown) |
@@ -117,6 +151,7 @@ The model returns `correct` + `distractors`, and **the server** shuffles the opt
 | GET | `/api/jobs/:id` | status, per-lecture progress, usage, guides when done |
 | DELETE | `/api/jobs/:id` | cancel (aborts in-flight LLM calls) |
 | GET | `/api/jobs/:id/pdf` | `?theme=&density=&includeAnswerKey=&mcqColumns=&guide=` |
+| POST | `/api/practice` | `{ mode, lectures: [{ title, reference }], targets, avoid }` → fresh verified MCQs (no PDFs, nothing stored) |
 | POST | `/api/render` | `{ bundle \| guide, guideIndex, render }` re-renders a saved guide (no LLM) |
 | GET | `/api/limits` | remaining quota for the caller |
 | GET | `/api/health` | `{ ok, chromium, jobs, pricing }` |

@@ -82,6 +82,12 @@ export function estimateCost(opts: { pages: number; lectures: number; verify: bo
   return inputTokens * rateAt(p.input, perCall) + outputTokens * rateAt(p.output, perCall);
 }
 
+/** Estimate (USD) for a text-only request of known size (practice sets). */
+export function estimateTokensCost(opts: { inputTokens: number; outputTokens: number }) {
+  const p = pricesFor();
+  return opts.inputTokens * rateAt(p.input, opts.inputTokens) + opts.outputTokens * rateAt(p.output, opts.inputTokens);
+}
+
 export class SpendCapError extends Error {
   constructor(message = 'The daily spending limit for this service was reached. Try again tomorrow (UTC).') {
     super(message);

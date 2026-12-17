@@ -33,6 +33,8 @@ const EnvSchema = z
     PDF_RENDERS_PER_IP_PER_HOUR: int(60),
     DAILY_SPEND_CAP_USD: num(10),
     JOBS_PER_IP_PER_HOUR: int(4),
+    /** Adaptive practice sets (POST /api/practice): a few cents each. */
+    PRACTICE_PER_IP_PER_HOUR: int(20),
     MAX_CONCURRENT_JOBS: int(2),
     MAX_QUEUED_JOBS: int(10),
     MAX_FILES: int(10),

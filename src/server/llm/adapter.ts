@@ -5,7 +5,17 @@ export type LlmPart =
   | { type: 'pdf'; data: Uint8Array; name: string }
   | { type: 'image'; data: Uint8Array; mediaType: 'image/png' };
 
-export type LlmTask = 'lecture' | 'lectureChunk' | 'lectureContent' | 'lectureMcqs' | 'merge' | 'verify' | 'combine' | 'repair';
+export type LlmTask =
+  | 'lecture'
+  | 'lectureChunk'
+  | 'lectureContent'
+  | 'lectureMcqs'
+  | 'merge'
+  | 'verify'
+  | 'combine'
+  | 'repair'
+  | 'practice'
+  | 'practiceVerify';
 
 export type LlmUsage = {
   inputTokens: number;
@@ -22,7 +32,7 @@ export type GenerateArgs<T> = {
   /** Which pipeline step this is (used by the mock adapter and logging). */
   task: LlmTask;
   /** Extra context for the mock adapter, e.g. which lecture this is. */
-  meta?: { lectureIndex?: number; lectureCount?: number };
+  meta?: { lectureIndex?: number; lectureCount?: number; practiceCounts?: number[] };
   system: string;
   parts: LlmPart[];
   schema: ZodType<T>;

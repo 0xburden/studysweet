@@ -163,3 +163,52 @@ export function mcqsPrompt(objectives: Array<{ objective: string }>, mcqCount: n
 export function repairPrompt(error: string, json: string): string {
   return fill(load('repair'), { error, json });
 }
+
+export type PracticeTarget = { lecture: string; objective: string; count: number };
+
+/** One line per target. Objective and lecture text come from the learner's files: flattened to one line each. */
+function practiceTargets(targets: PracticeTarget[]): string {
+  const line = (s: string) => s.replace(/\s+/g, ' ').trim();
+  return targets.map((t, i) => `${i}: (${t.count} question${t.count === 1 ? '' : 's'}) [${line(t.lecture)}] ${line(t.objective)}`).join('\n');
+}
+
+function practiceAvoid(avoid: Array<{ stem: string; answer: string }>): string {
+  return avoid.length ? avoid.map((a) => `- ${a.stem}${a.answer ? ` (answer: ${a.answer})` : ''}`).join('\n') : '(none)';
+}
+
+const PRACTICE_MODE_RULE = {
+  targeted:
+    'The learner has struggled with these objectives: aim each question at the core idea of its objective and the confusion most likely behind wrong answers, and make the rationale teach the distinction.',
+  retention:
+    'This is a retention check on objectives the learner has already shown they understand: test the same concepts in a fresh context, at exam level, with no hints from earlier questions.',
+} as const;
+
+export function practicePrompt(v: {
+  mode: 'targeted' | 'retention';
+  count: number;
+  targets: PracticeTarget[];
+  reference: string;
+  avoid: Array<{ stem: string; answer: string }>;
+}): string {
+  return fill(load('practice'), {
+    count: v.count,
+    modeRule: PRACTICE_MODE_RULE[v.mode],
+    targets: practiceTargets(v.targets),
+    reference: v.reference,
+    avoid: practiceAvoid(v.avoid),
+  });
+}
+
+export function practiceVerifyPrompt(v: {
+  targets: PracticeTarget[];
+  reference: string;
+  avoid: Array<{ stem: string; answer: string }>;
+  questionsJson: string;
+}): string {
+  return fill(load('practiceVerify'), {
+    targets: practiceTargets(v.targets),
+    reference: v.reference,
+    avoid: practiceAvoid(v.avoid),
+    questionsJson: v.questionsJson,
+  });
+}

@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useRef, useState, useSyncExternalStore } from 'react';
 import { getSavedQuiz, parseOpenedFile, quizFromGuides, setSavedQuiz, type QuizFile } from '@/lib/quizFile';
+import { KnowledgeProfile } from '@/components/learning/KnowledgeProfile';
+import type { AssessmentMode } from '@/lib/learning/history';
 import { QuizRunner } from './QuizRunner';
 
 const subscribe = () => () => {};
@@ -18,6 +20,8 @@ export function QuizClient() {
   const [error, setError] = useState<string | null>(null);
   const [over, setOver] = useState(false);
   const [runKey, setRunKey] = useState(0);
+  const [view, setView] = useState<'quiz' | 'progress'>('quiz');
+  const [quizMode, setQuizMode] = useState<AssessmentMode>('comprehensive');
   const input = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const quiz = opened ?? stored;
@@ -32,6 +36,8 @@ export function QuizClient() {
       setSavedQuiz(q);
       setOpened(q);
       setRunKey((k) => k + 1);
+      setView('quiz');
+      setQuizMode('comprehensive');
       router.replace('/quiz');
     } catch (e) {
       setError((e as Error).message);
@@ -130,7 +136,33 @@ export function QuizClient() {
           {error}
         </p>
       ) : null}
-      <QuizRunner key={runKey} guide={quiz} />
+      <div role="tablist" className="mb-4 inline-flex rounded-lg border border-gray-300 bg-surface p-0.5">
+        {(['quiz', 'progress'] as const).map((t) => (
+          <button
+            key={t}
+            type="button"
+            role="tab"
+            aria-selected={view === t}
+            data-testid={`tab-${t}`}
+            onClick={() => setView(t)}
+            className={`rounded-md px-3 py-1 text-sm font-medium ${view === t ? 'bg-brand-500 text-white' : 'text-gray-700 hover:bg-gray-100'}`}
+          >
+            {t === 'quiz' ? 'Quiz' : 'Progress'}
+          </button>
+        ))}
+      </div>
+      {view === 'progress' ? (
+        <KnowledgeProfile
+          source={quiz}
+          onPractice={(m) => {
+            setQuizMode(m);
+            setRunKey((k) => k + 1);
+            setView('quiz');
+          }}
+        />
+      ) : (
+        <QuizRunner key={runKey} guide={quiz} initialMode={quizMode} />
+      )}
     </div>
   );
 }

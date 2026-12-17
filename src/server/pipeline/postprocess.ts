@@ -2,6 +2,7 @@ import type { GenerationConfig } from '@/lib/config';
 import type { LectureDraft, LectureSection, McqDraft, Note, Table } from '@/lib/guide-schema';
 import { richToPlain, stripEmphasis, stripHtml } from '@/lib/richtext';
 import { assignBalancedLetters } from '@/lib/shuffle';
+import { lectureObjectiveIds, questionId } from '@/lib/ids';
 
 /** Replace em dashes: " — " between clauses → "; ", bare "—" → ", ". */
 export function removeEmDashes(s: string): string {
@@ -132,13 +133,18 @@ export function postprocessLecture(
   }
   const lettered = assignBalancedLetters(kept, opts.seedKey);
   // No bold/italics in stems or options: emphasis gives answers away.
-  const mcqs = kept.map((q, i) => ({
-    stem: stripEmphasis(q.stem),
-    options: lettered[i].options.map(stripEmphasis),
-    answer: lettered[i].answer,
-    rationale: q.rationale,
-    objectiveRef: q.objectiveRef,
-  }));
+  const mcqs = kept.map((q, i) => {
+    const stem = stripEmphasis(q.stem);
+    return {
+      stem,
+      options: lettered[i].options.map(stripEmphasis),
+      answer: lettered[i].answer,
+      rationale: q.rationale,
+      objectiveRef: q.objectiveRef,
+      // Stable id: stem + correct option (letters are shuffled, so they don't count).
+      id: questionId(stem, stripEmphasis(q.correct)),
+    };
+  });
 
   // Coverage: only meaningful when there are at least as many MCQs as objectives.
   const quizMode = cfg.output === 'quiz';
@@ -155,13 +161,18 @@ export function postprocessLecture(
     }
   }
 
+  const title = d.title || opts.sourceName || 'Lecture';
   return {
-    title: d.title || opts.sourceName || 'Lecture',
+    title,
     shortTitle: d.shortTitle || d.title || 'Lecture',
     lecturer: d.lecturer && d.lecturer.trim() ? d.lecturer : null,
     sourceName: opts.sourceName,
     objectivesKind: d.objectivesKind,
-    objectives,
+    // Stable ids from lecture title + objective text: they survive regeneration and export/import.
+    objectives: (() => {
+      const ids = lectureObjectiveIds(title, objectives.map((o) => o.objective));
+      return objectives.map((o, i) => ({ ...o, id: ids[i] }));
+    })(),
     keyTables,
     casesTitle: cfg.sections.cases ? d.casesTitle : null,
     cases: cfg.sections.cases ? d.cases.filter((c) => c.case.trim() || c.answer.trim()) : [],

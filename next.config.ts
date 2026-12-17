@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   // playwright-core's data files (browsers.json etc.).
   outputFileTracingIncludes: {
     '/api/jobs': ['./src/server/prompts/*.md'],
+    '/api/practice': ['./src/server/prompts/*.md'],
     '/api/jobs/[id]/pdf': ['./node_modules/playwright-core/**/*'],
     '/api/render': ['./node_modules/playwright-core/**/*'],
   },

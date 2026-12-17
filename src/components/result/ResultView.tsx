@@ -1,7 +1,8 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { KnowledgeProfile } from '@/components/learning/KnowledgeProfile';
 import { GuideDocument } from '@/components/guide/GuideDocument';
 import { QuizRunner } from '@/components/quiz/QuizRunner';
 import { ThemeSwatches } from '@/components/upload/ThemeSwatches';
@@ -10,6 +11,10 @@ import { quizFilename, toQuizFile } from '@/lib/quizFile';
 import { setAppTheme, useAppTheme } from '@/lib/appTheme';
 import type { RenderConfig } from '@/lib/config';
 import type { Guide, GuideBundle } from '@/lib/guide-schema';
+import { markReviewed, type AssessmentMode } from '@/lib/learning/history';
+import { updateHistory } from '@/lib/learning/store';
+import { objectiveAnchor, withStableIds, type TrackedObjective } from '@/lib/objectives';
+import { richToPlain } from '@/lib/richtext';
 import { NotesPanel } from './NotesPanel';
 
 type Source = { kind: 'job'; id: string; expiresAt: number | null } | { kind: 'saved' };
@@ -18,8 +23,15 @@ export function ResultView({ guides, source, initialRender }: { guides: Guide[];
   const [guideIndex, setGuideIndex] = useState(0);
   // Quiz-only results open on the quiz; the "viewer" tab is then the printable question sheet.
   const quizOnly = guides[0]?.config.output === 'quiz';
-  const [tab, setTab] = useState<'viewer' | 'quiz'>(quizOnly ? 'quiz' : 'viewer');
-  const tabs = quizOnly ? (['quiz', 'viewer'] as const) : (['viewer', 'quiz'] as const);
+  const [tab, setTab] = useState<'viewer' | 'quiz' | 'progress'>(quizOnly ? 'quiz' : 'viewer');
+  const tabs = quizOnly ? (['quiz', 'viewer', 'progress'] as const) : (['viewer', 'quiz', 'progress'] as const);
+  // Progress → "Practice weak objectives" opens the quiz tab on that mode.
+  const [quizMode, setQuizMode] = useState<AssessmentMode>('comprehensive');
+  const [quizRun, setQuizRun] = useState(0);
+  const pendingAnchor = useRef<string | null>(null);
+  // A finished quiz stays mounted (hidden) so "Open in guide" doesn't lose the results; a running one resets as before.
+  const [quizDone, setQuizDone] = useState(false);
+  const onQuizPhase = useCallback((p: string) => setQuizDone(p === 'done'), []);
   const [renderBase, setRender] = useState<RenderConfig>(initialRender);
   // The guide theme is the site-wide theme: switching it recolors the app, the viewer, and the next PDF.
   const theme = useAppTheme();
@@ -31,13 +43,44 @@ export function ResultView({ guides, source, initialRender }: { guides: Guide[];
       source.kind === 'job' ? downloadJobPdf(source.id, guideIndex, render) : downloadSavedPdf(guides, guideIndex, render),
   });
 
+  // After switching to the viewer for "Review in guide", scroll to and highlight the objective's row.
+  useEffect(() => {
+    const id = pendingAnchor.current;
+    if (tab !== 'viewer' || !id) return;
+    pendingAnchor.current = null;
+    const el = document.getElementById(objectiveAnchor(id));
+    if (!el) return;
+    el.scrollIntoView({ block: 'center' });
+    el.classList.remove('review-flash');
+    void el.getBoundingClientRect(); // restart the highlight animation
+    el.classList.add('review-flash');
+  });
+
+  /** Open an objective's study material in the viewer and note the review date. */
+  const review = (o: TrackedObjective & { historyId?: string }) => {
+    pendingAnchor.current = o.id;
+    try {
+      updateHistory((h) => markReviewed(h, { id: o.historyId ?? o.id, text: richToPlain(o.text), lecture: o.lectureTitle }, Date.now()));
+    } catch {
+      // storage full: navigation still works
+    }
+    setTab('viewer');
+  };
+  const practice = (mode: AssessmentMode) => {
+    setQuizDone(false);
+    setQuizMode(mode);
+    setQuizRun((n) => n + 1);
+    setTab('quiz');
+  };
+
   const downloadQuiz = () => {
     const quiz = toQuizFile(guide);
     saveBlob(new Blob([JSON.stringify(quiz, null, 2)], { type: 'application/json' }), quizFilename(guide.shortTitle));
   };
 
   const downloadJson = () => {
-    const bundle: GuideBundle = { version: 1, guides };
+    // Stable objective/question ids are stored so progress follows the file.
+    const bundle: GuideBundle = { version: 1, guides: guides.map(withStableIds) };
     const title = guides.length === 1 ? guide.shortTitle : `${guides.length} study guides`;
     saveBlob(new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' }), jsonFilename(title));
   };
@@ -50,7 +93,10 @@ export function ResultView({ guides, source, initialRender }: { guides: Guide[];
             <button
               key={i}
               type="button"
-              onClick={() => setGuideIndex(i)}
+              onClick={() => {
+                setGuideIndex(i);
+                setQuizDone(false);
+              }}
               className={`shrink-0 rounded-t-md border-b-2 px-3 py-1.5 text-sm ${
                 i === guideIndex ? 'border-brand-500 font-semibold text-brand-700' : 'border-transparent text-gray-600 hover:text-gray-900'
               }`}
@@ -73,7 +119,7 @@ export function ResultView({ guides, source, initialRender }: { guides: Guide[];
               onClick={() => setTab(t)}
               className={`rounded-md px-3 py-1 text-sm font-medium ${tab === t ? 'bg-brand-500 text-white' : 'text-gray-700 hover:bg-gray-100'}`}
             >
-              {t === 'quiz' ? 'Quiz' : quizOnly ? 'Print view' : 'Viewer'}
+              {t === 'quiz' ? 'Quiz' : t === 'progress' ? 'Progress' : quizOnly ? 'Print view' : 'Viewer'}
             </button>
           ))}
         </div>
@@ -166,9 +212,20 @@ export function ResultView({ guides, source, initialRender }: { guides: Guide[];
             </div>
           </div>
         </>
-      ) : (
-        <QuizRunner key={guideIndex} guide={guide} />
-      )}
+      ) : tab === 'progress' ? (
+        <KnowledgeProfile key={guideIndex} source={guide} onReview={quizOnly ? undefined : review} onPractice={practice} />
+      ) : null}
+      {tab === 'quiz' || quizDone ? (
+        <div hidden={tab !== 'quiz'}>
+          <QuizRunner
+            key={`${guideIndex}:${quizRun}`}
+            guide={guide}
+            initialMode={quizMode}
+            onReview={quizOnly ? undefined : review}
+            onPhaseChange={onQuizPhase}
+          />
+        </div>
+      ) : null}
     </div>
   );
 }

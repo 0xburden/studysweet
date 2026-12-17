@@ -9,12 +9,15 @@ export function DataTable({
   rows,
   caption,
   groupRows,
+  rowIds,
 }: {
   columns: Array<string | Column>;
   rows: string[][];
   caption?: string | null;
   /** Optional group header rows inserted before the given row index. */
   groupRows?: Map<number, string>;
+  /** Optional DOM ids per row (navigation targets). */
+  rowIds?: string[];
 }) {
   const cols = columns.map((c) => (typeof c === 'string' ? { label: c } : c));
   const body: ReactNode[] = [];
@@ -28,7 +31,7 @@ export function DataTable({
       );
     }
     body.push(
-      <tr key={r}>
+      <tr key={r} id={rowIds?.[r]}>
         {cols.map((_, c) => (
           <td key={c}>
             <RichText text={row[c] ?? ''} />

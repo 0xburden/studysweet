@@ -96,3 +96,27 @@ html[data-app-theme='dark'] {
     display: none !important;
   }
 }
+
+/* "Review in guide": the objective row scrolled to from the quiz or progress view. */
+tr[id^='objective-'] {
+  scroll-margin-top: 5rem;
+}
+.review-flash td {
+  animation: review-flash 2.4s ease-out;
+}
+@keyframes review-flash {
+  0%,
+  40% {
+    background-color: var(--color-brand-100);
+    box-shadow: inset 0 0 0 9999px color-mix(in srgb, var(--color-brand-300) 35%, transparent);
+  }
+  100% {
+    box-shadow: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .review-flash td {
+    animation: none;
+    background-color: var(--color-brand-100);
+  }
+}

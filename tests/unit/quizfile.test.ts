@@ -19,7 +19,10 @@ describe('quiz file', () => {
   it('exports only questions and round-trips through parseOpenedFile', () => {
     const q = toQuizFile(guide('CKD', [lecture('CKD', 3), lecture('Empty', 0)]));
     expect(q.lectures.map((l) => l.shortTitle)).toEqual(['CKD']);
-    expect(JSON.stringify(q)).not.toContain('objectives');
+    // Objective labels (with stable ids) travel for progress tracking; the guide's answers (study content) don't.
+    expect(q.lectures[0].objectives).toEqual([{ id: expect.stringMatching(/^o_/), objective: 'o' }]);
+    expect(JSON.stringify(q.lectures[0].objectives)).not.toContain('answer');
+    expect(q.lectures[0].mcqs[0].id).toMatch(/^q_/);
     const opened = parseOpenedFile(JSON.stringify(q));
     expect(opened.kind).toBe('quiz');
     if (opened.kind === 'quiz') expect(buildQuiz(opened.quiz, { lectures: [0], shuffle: false })).toHaveLength(3);
